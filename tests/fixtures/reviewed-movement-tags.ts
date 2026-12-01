@@ -36,9 +36,9 @@ for (const match of pecDeckSql.matchAll(/\('([a-z_]+)',\s*'[^']+',\s*'[^']+',\s*
 // 0049 (single-arm overhead dumbbell triceps extension), 0050 (seated
 // overhead dumbbell triceps extension), 0051 (seated single-arm overhead
 // dumbbell triceps extension), 0052 (single-arm lying dumbbell triceps
-// extension), 0054 (dumbbell front raise) and 0055 (seated dumbbell front
-// raise).
-const benchDumbbellSql = ["0043_seated_dumbbell_shoulder_press", "0044_dumbbell_triceps_bench", "0046_bent_over_dumbbell_triceps_kickback", "0047_seated_dumbbell_lateral_raise", "0049_single_arm_overhead_dumbbell_triceps_extension", "0050_seated_overhead_dumbbell_triceps_extension", "0051_seated_single_arm_overhead_dumbbell_triceps_extension", "0052_single_arm_lying_dumbbell_triceps_extension", "0054_dumbbell_front_raise", "0055_seated_dumbbell_front_raise"]
+// extension), 0054 (dumbbell front raise), 0055 (seated dumbbell front
+// raise) and 0056 (seated dumbbell curl).
+const benchDumbbellSql = ["0043_seated_dumbbell_shoulder_press", "0044_dumbbell_triceps_bench", "0046_bent_over_dumbbell_triceps_kickback", "0047_seated_dumbbell_lateral_raise", "0049_single_arm_overhead_dumbbell_triceps_extension", "0050_seated_overhead_dumbbell_triceps_extension", "0051_seated_single_arm_overhead_dumbbell_triceps_extension", "0052_single_arm_lying_dumbbell_triceps_extension", "0054_dumbbell_front_raise", "0055_seated_dumbbell_front_raise", "0056_seated_dumbbell_curl"]
   .map(tag => readFileSync(fileURLToPath(new URL(`../../drizzle/${tag}.sql`, import.meta.url)), "utf8")).join("\n");
 for (const match of benchDumbbellSql.matchAll(/\('([a-z_]+)',\s*'[^']+',\s*'[^']+',\s*\d+,\s*ARRAY\[([^\]]+)\],\s*ARRAY\[/g)) {
   reviewedMovementTags.push({ mode: "gym", id: match[1], tags: [...match[2].matchAll(/'([^']+)'/g)].map(tag => tag[1] as MovementTag) });

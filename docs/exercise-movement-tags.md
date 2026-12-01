@@ -5,6 +5,12 @@ Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
 berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
 `short_label` (label family + alat dalam kurung dari label lengkap).
 
+Setelah migrasi 0056 terdapat 157 exercise tersimpan (127 gym, 30 calisthenics)
+dan 98 family. Migrasi 0056 menambah `seated_dumbbell_curl` (duduk di flat
+bench, kedua dumbbell di-curl bersamaan; dumbbell + bench) dengan tag eksplisit
+di migrasi tersebut, masuk family `curl` yang sudah ada. `curl` tetap versi
+berdiri.
+
 Setelah migrasi 0055 terdapat 156 exercise tersimpan (126 gym, 30 calisthenics)
 dan 98 family. Migrasi 0055 menambah `seated_dumbbell_front_raise` (duduk di
 bench, kedua dumbbell diangkat ke depan bersamaan; dumbbell + bench) dengan tag
@@ -247,6 +253,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `row` — Dumbbell row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `seated_cable_row` — Seated cable row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `seated_chest_press_machine` — Seated Chest Press Machine | `shoulder`, `elbow`, `wrist` |
+| gym | `seated_dumbbell_curl` — Seated Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `seated_dumbbell_front_raise` — Seated Front Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_lateral_raise` — Seated Lateral Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_shoulder_press` — Seated Shoulder Press (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |

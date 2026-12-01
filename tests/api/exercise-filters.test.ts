@@ -66,7 +66,7 @@ test("exercise endpoint filters category, mode and equipment IDs, validates quer
     async function get(query = "") { const response = await route.GET(new Request(`http://localhost/api/v1/catalog/exercises${query}`)); return { response, body: await response.json() }; }
     const all = await get();
     assert.equal(all.response.status, 200);
-    assert.equal(all.body.exercises.length, 154);
+    assert.equal(all.body.exercises.length, 155);
     assert.deepEqual((await get("?equipment=all")).body, all.body);
     for (const [category, id] of [["dumbbell", "flat_dumbbell_bench_press"], ["barbell", "bench_press"], ["cable", "lat_pulldown_cable_machine"], ["machine", "lat_pulldown_machine"], ["plate", "lat_pulldown_plate_loaded"], ["no_equipment", "pushup"]]) {
       const result = await get(`?equipment=${category}`);
