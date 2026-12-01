@@ -727,6 +727,27 @@ paths:
                   catalogVersion: { type: string }
                   exercises: { type: array, items: { $ref: "#/components/schemas/ExerciseCatalogItem" } }
         "400": { $ref: "#/components/responses/Error" }
+  /catalog/exercises/{mode}/{id}:
+    get:
+      operationId: getExerciseDetail
+      security: []
+      description: One catalog exercise for the detail page, with the GIF, the three looping videos (main, top and side angles) and the YouTube tutorial link. Inactive exercises remain readable (active false) so links from old history keep working. No query parameters.
+      parameters:
+        - { in: path, name: mode, required: true, schema: { type: string, enum: [gym, calisthenics] } }
+        - { in: path, name: id, required: true, schema: { type: string, pattern: '^[a-z][a-z0-9_]{0,254}$' } }
+      responses:
+        "200":
+          description: Exercise detail and the current exercise catalog version.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [catalogVersion, exercise]
+                properties:
+                  catalogVersion: { type: string }
+                  exercise: { $ref: "#/components/schemas/ExerciseDetail" }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { description: EXERCISE_NOT_FOUND, $ref: "#/components/responses/Error" }
   /account/deletion-requests:
     post:
       operationId: requestAccountDeletion
@@ -942,28 +963,63 @@ components:
           uniqueItems: true
           items: { type: string, enum: [gym, calisthenics] }
           description: Training taxonomy; shared equipment uses [gym, calisthenics]. Not a location or individualized exercise recommendation.
+    ExerciseFamily:
+      type: object
+      additionalProperties: false
+      required: [id, label]
+      description: Master name shared by variations that differ only by position or arm/leg count (seated, standing, single-arm, single-leg, lying, bent-over; overhead for triceps extensions). Bench angle, grip and technique stay part of the name. English for every locale.
+      properties:
+        id: { type: string, pattern: "^[a-z][a-z0-9_]{0,79}$", example: triceps_extension }
+        label: { type: string, maxLength: 80, example: Triceps Extension }
+    ExerciseShortLabel:
+      type: string
+      maxLength: 80
+      example: Triceps Extension (Dumbbell)
+      description: Template name, the family label plus the equipment from the full label. Not unique across variations; use id (and idLabel/enLabel) to tell variations apart. English for every locale.
     ExerciseCatalogItem:
       type: object
-      required: [id, mode, idLabel, enLabel, defaultSets, defaultReps, requirements, trackingType, defaultDurationSeconds, muscleTargets]
+      required: [id, mode, idLabel, enLabel, shortLabel, family, defaultSets, defaultReps, requirements, trackingType, defaultDurationSeconds, muscleTargets, primaryMediaUrl]
       properties:
         id: { type: string }
         mode: { type: string, enum: [gym, calisthenics] }
         idLabel: { type: string }
         enLabel: { type: string }
+        shortLabel: { $ref: "#/components/schemas/ExerciseShortLabel" }
+        family: { $ref: "#/components/schemas/ExerciseFamily" }
         defaultSets: { type: integer, minimum: 1, maximum: 10 }
         defaultReps: { type: [integer, "null"], minimum: 1, maximum: 100 }
         requirements: { type: array, items: { type: array, items: { type: string } } }
         trackingType: { type: string, enum: [repetitions, duration] }
         defaultDurationSeconds: { type: [integer, "null"], minimum: 1, maximum: 3600 }
         muscleTargets: { anyOf: [{ $ref: "./openapi-online.json#/components/schemas/MuscleTargets" }, { type: "null" }] }
+        primaryMediaUrl: { type: [string, "null"], format: uri, description: "GIF of the primary angle, shown in lists; null when the exercise has no GIF. The videos are in GET /catalog/exercises/{mode}/{id}." }
+    ExerciseDetail:
+      allOf:
+        - { $ref: "#/components/schemas/ExerciseCatalogItem" }
+        - type: object
+          required: [active, videos, tutorialVideoUrl]
+          properties:
+            active: { type: boolean, description: false for exercises hidden from discovery but kept for history. }
+            videos:
+              type: object
+              additionalProperties: false
+              required: [main, top, side]
+              description: Looping, silent MP4 (H.264) videos per camera angle. Each is null until uploaded.
+              properties:
+                main: { type: [string, "null"], format: uri, description: Primary angle. }
+                top: { type: [string, "null"], format: uri, description: Top angle. }
+                side: { type: [string, "null"], format: uri, description: Side angle. }
+            tutorialVideoUrl: { type: [string, "null"], format: uri, pattern: '^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$', description: Canonical YouTube watch URL; open with the official player or app. Null when none. }
     EquipmentExercise:
       type: object
-      required: [id, mode, idLabel, enLabel, defaultSets, defaultReps, requirements, missingEquipmentOptions]
+      required: [id, mode, idLabel, enLabel, shortLabel, family, defaultSets, defaultReps, requirements, missingEquipmentOptions]
       properties:
         id: { type: string }
         mode: { type: string, enum: [gym, calisthenics] }
         idLabel: { type: string }
         enLabel: { type: string }
+        shortLabel: { $ref: "#/components/schemas/ExerciseShortLabel" }
+        family: { $ref: "#/components/schemas/ExerciseFamily" }
         defaultSets: { type: integer }
         defaultReps: { type: [integer, "null"] }
         trackingType: { type: string, enum: [repetitions, duration] }

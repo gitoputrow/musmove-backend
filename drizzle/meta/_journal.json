@@ -281,6 +281,111 @@
       "when": 1791657682460,
       "tag": "0039_running_workouts",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1791657682461,
+      "tag": "0040_seated_pec_deck_fly",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1791657682462,
+      "tag": "0041_exercise_media_tutorial",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1791657682463,
+      "tag": "0042_exercise_media_videos",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1791657682464,
+      "tag": "0043_seated_dumbbell_shoulder_press",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1791657682465,
+      "tag": "0044_dumbbell_triceps_bench",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1791657682466,
+      "tag": "0045_chest_fly_labels",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1791657682467,
+      "tag": "0046_bent_over_dumbbell_triceps_kickback",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1791657682468,
+      "tag": "0047_seated_dumbbell_lateral_raise",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1791657682469,
+      "tag": "0048_overhead_triceps_extension_label",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1791657682470,
+      "tag": "0049_single_arm_overhead_dumbbell_triceps_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1791657682471,
+      "tag": "0050_seated_overhead_dumbbell_triceps_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1791657682472,
+      "tag": "0051_seated_single_arm_overhead_dumbbell_triceps_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1791657682473,
+      "tag": "0052_single_arm_lying_dumbbell_triceps_extension",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1791657682474,
+      "tag": "0053_exercise_families",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1791657682475,
+      "tag": "0054_dumbbell_front_raise",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,16 @@ import { startSnapshot, snapshotPage, snapshotPageSchema } from "../../src/modul
 import { accountPatchSchema, versionSchema } from "../../src/modules/online/dto";
 
 const exercise = { mode: "gym", name: "Synthetic exercise", defaultSets: 2, defaultReps: 8 };
+// Responses add a read-time primaryMediaUrl (null: no catalog media in tests); the stored snapshot is unchanged.
+const performedSnapshot = (snapshot: Record<string, unknown>[]) => snapshot.map(({ primaryMediaUrl, ...stored }) => {
+  assert.equal(primaryMediaUrl, null); return stored;
+});
+const pick = (value: Record<string, unknown>, keys: string[]) => Object.fromEntries(keys.map(key => [key, value[key]]));
+// Program responses add read-time template names; clients may echo them back,
+// but they are dropped and never stored in the performed snapshot.
+const withoutTemplateNames = (exercises: Record<string, unknown>[]) => exercises.map(({ shortLabel, family, ...stored }) => {
+  assert.equal(typeof shortLabel, "string"); assert.equal(typeof (family as { id?: unknown })?.id, "string"); return stored;
+});
 const prescription = (id: string) => ({ id, idLabel: "forged", enLabel: "forged", requirements: [["forged"]], sets: 2, reps: 8, targetWeightKg: null });
 const program = (exerciseId: string, weekday: number | null = null) => ({ mode: "gym", name: "Synthetic program", durationMinutes: 30, weekday, exercisePrescriptions: [prescription(exerciseId)] });
 const onboarding = () => ({ baseVersions: { profile: "0", trainingPreferences: "0" }, profile: { ageYears: 25, goal: "bulk", dailyActivity: "light", trainingFrequency: 3, sessionMinutes: 60, programSource: "app", focus: "full", motivationEnabled: false, motivationReason: "health", gender: "non_binary", weightKg: 70, heightCm: 175, formulaSex: "male", trainingContext: { painAreas: ["knee"], recoveryStatus: "recovered" } }, trainingPreferences: { mode: "gym", equipment: ["dumbbell", "bench"], noEquipment: false } });
@@ -210,7 +220,10 @@ test("Online feature APIs are isolated from production DB/Auth and email", async
     async function setupProgram(jwt: string, weekday: number | null = null) {
       const exerciseId = `exercise-${randomUUID()}`, id = `program-${randomUUID()}`;
       const result = await call("programs/custom", jwt, "POST", { id, data: program(exerciseId, weekday), newExercises: [{ id: exerciseId, data: exercise }] });
-      assert.equal(result.status, 201, JSON.stringify(result.body)); return { id, exerciseId, item: result.body.item };
+      assert.equal(result.status, 201, JSON.stringify(result.body));
+      // Account-owned exercises have no catalog template name.
+      assert.deepEqual(pick(result.body.item.exercisePrescriptions[0], ["shortLabel", "family"]), { shortLabel: null, family: null });
+      return { id, exerciseId, item: result.body.item };
     }
     const count = async (table: string, userId: string) => (await local.query<{ n: number }>(`SELECT count(*)::integer n FROM ${table} WHERE user_id=$1`, [userId])).rows[0].n;
     async function exerciseIdsForFocus(focus: string) {
@@ -262,7 +275,7 @@ test("Online feature APIs are isolated from production DB/Auth and email", async
       try { assert.equal((await call("programs/recommendations", a.jwt)).body.weeklyPlan[0].focus, "chest"); }
       finally { await db.update(schema.workoutProgramCatalog).set({ active: true }).where(eq(schema.workoutProgramCatalog.id, plan.id)); }
       // The performed snapshot survives all recommendation/catalog changes.
-      assert.deepEqual((await call("workouts/rotation-completed", a.jwt)).body.item.exerciseSnapshot, plan.exercises);
+      assert.deepEqual(performedSnapshot((await call("workouts/rotation-completed", a.jwt)).body.item.exerciseSnapshot), withoutTemplateNames(plan.exercises));
     });
 
     await t.test("Training level round-trips on initial setup and versioned PATCH; omission preserves, invalid input never writes", async () => {
@@ -557,7 +570,7 @@ test("Online feature APIs are isolated from production DB/Auth and email", async
       const a = await account(), b = await account(), before = (await call("me", a.jwt)).body;
       const changeCursor = (await bootstrap(a.id)).cursor;
       const catalog = await call("catalog/exercises"); assert.equal(catalog.status, 200);
-      assert.equal(catalog.body.exercises.length, 141);
+      assert.equal(catalog.body.exercises.length, 153);
       assert.deepEqual([...new Set(catalog.body.exercises.map((e: { mode: string }) => e.mode))].sort(), ["calisthenics", "gym"]);
       const input = { id: "mixed-manual", source: "manual", startedAt, finishedAt, recordedOn: date,
         exerciseSnapshot: [{ ...prescription("bench_press"), mode: "gym" }, { ...prescription("pullup"), mode: "calisthenics" }],
@@ -675,6 +688,13 @@ test("Online feature APIs are isolated from production DB/Auth and email", async
     await t.test("Free manual format does not loosen custom program or program-workout mode validation", async () => {
       const a = await account();
       const p = await call("programs/custom", a.jwt, "POST", { id: "strict-gym", data: program("bench_press") }); assert.equal(p.status, 201);
+      // Catalog exercises carry read-time template names in every response; they are not stored.
+      const named = { shortLabel: "Bench Press (Barbell)", family: { id: "bench_press", label: "Bench Press" } };
+      assert.deepEqual(pick(p.body.item.exercisePrescriptions[0], ["shortLabel", "family"]), named);
+      assert.deepEqual(pick((await call("programs/custom/strict-gym", a.jwt)).body.item.exercisePrescriptions[0], ["shortLabel", "family"]), named);
+      assert.deepEqual(pick((await call("programs/custom?mode=gym", a.jwt)).body.items.find((i: { id: string }) => i.id === "strict-gym").exercisePrescriptions[0], ["shortLabel", "family"]), named);
+      const [stored] = (await local.query<{ data: Record<string, unknown>[] }>("SELECT exercise_prescriptions data FROM custom_programs WHERE user_id=$1 AND id='strict-gym'", [a.id])).rows[0].data;
+      assert.equal("shortLabel" in stored || "family" in stored, false);
       for (const input of [
         { id: "bad-cali", data: program("pullup") },
         { id: "bad-mixed", data: { ...program("bench_press"), mode: "mixed" } },
@@ -1002,7 +1022,7 @@ test("Online feature APIs are isolated from production DB/Auth and email", async
       // A later preference change must not recalculate the workout actually performed.
       assert.equal((await call("me", a.jwt, "PATCH", { baseVersions: { profile: "2" }, profile: { focus: "leg" } })).status, 200);
       const created = await call("workouts", a.jwt, "POST", input); assert.equal(created.status, 201, JSON.stringify(created.body));
-      assert.deepEqual(created.body.item.exerciseSnapshot, plan.exercises);
+      assert.deepEqual(performedSnapshot(created.body.item.exerciseSnapshot), withoutTemplateNames(plan.exercises));
     });
 
     await t.test("Legacy active data is retained without adding a resume/progress API or blocking final-only submissions", async () => {

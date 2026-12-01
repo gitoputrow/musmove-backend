@@ -1,5 +1,215 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 1 Desember 2026 (migrasi 0054, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `dumbbell_front_raise`, "Front Raise (Dumbbell)" (label
+  ID = EN). Alatnya dumbbell saja (`requirements: [["dumbbell"]]`), 3 set × 10
+  repetisi, otot utama `shoulders`.
+- Family baru: `family: { "id": "front_raise", "label": "Front Raise" }`,
+  `shortLabel: "Front Raise (Dumbbell)"`. Lateral raise tetap family
+  `lateral_raise` dan tidak berubah.
+- Di scan alat, latihan ini masuk `ready` kalau dumbbell terdeteksi.
+- Media: GIF, video utama, dan `tutorialVideoUrl` YouTube sudah tersedia.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0054 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di `GET /catalog/exercises` tanpa deploy; `shortLabel`/`family` baru
+  muncul setelah backend dengan migrasi 0053 dideploy.
+
+Pembaruan 30 November 2026 (migrasi 0053, nama master dan nama pendek untuk
+template; field tambahan, client lama tetap aman):
+
+- Setiap latihan katalog punya `family` (nama master) dan `shortLabel` (nama
+  pendek untuk template = label family + alat). Contoh:
+  `single_arm_lying_dumbbell_triceps_extension` →
+  `shortLabel: "Triceps Extension (Dumbbell)"`,
+  `family: { "id": "triceps_extension", "label": "Triceps Extension" }`.
+- Yang dibuang dari nama: Seated, Standing, Single-Arm, Single-Leg, Lying,
+  Bent-Over, dan "Overhead" khusus Triceps Extension. Incline/Decline/Flat/
+  Floor, grip, dan teknik tetap bagian dari nama. Bahasa Inggris untuk semua
+  locale. `idLabel`/`enLabel` (nama lengkap) tidak berubah.
+- `shortLabel` tidak unik: beberapa varian bisa punya nama pendek sama
+  (misalnya 6 latihan "Triceps Extension (Dumbbell)"). Pakai `id` untuk
+  identitas, dan label lengkap bila varian perlu dibedakan (misalnya detail).
+- Field ini ada (wajib) di `GET /catalog/exercises`, detail
+  `GET /catalog/exercises/{mode}/{id}`, dan item scan alat (`ready` /
+  `needsMoreEquipment`).
+- Di latihan program (`GET /catalog/programs`, rekomendasi, dan program custom
+  list/detail/create/patch) field ini ditambahkan saat dibaca dari katalog
+  terkini; nilainya `null` untuk latihan buatan user.
+- Mengirim balik latihan program apa adanya (misalnya `plan.exercises` sebagai
+  `exerciseSnapshot` workout, atau `exercisePrescriptions` program custom)
+  tetap diterima: `shortLabel`/`family` di input diabaikan dan tidak disimpan.
+  Snapshot riwayat workout tidak mendapat field ini.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0053 sudah diterapkan di database Neon. Field baru baru muncul
+  di API setelah backend versi baru dideploy.
+
+Pembaruan 30 November 2026 (migrasi 0052, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `single_arm_lying_dumbbell_triceps_extension`,
+  "Single-Arm Lying Triceps Extension (Dumbbell)" (label ID = EN; single-arm
+  skull crusher). Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 12 repetisi, otot utama
+  `triceps`.
+- `lying_dumbbell_triceps_extension` (versi dua tangan) tetap ada dan tidak
+  berubah.
+- Di scan alat, latihan baru ini masuk `ready` kalau dumbbell dan bench
+  terdeteksi, dan `needsMoreEquipment` dengan
+  `missingEquipmentOptions: [["bench"]]` kalau hanya dumbbell.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0052 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 30 November 2026 (migrasi 0051, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_single_arm_overhead_dumbbell_triceps_extension`,
+  "Seated Single-Arm Overhead Triceps Extension (Dumbbell)" (label ID = EN).
+  Alatnya dumbbell **dan** bench (`requirements: [["dumbbell","bench"]]`),
+  3 set × 10 repetisi, otot utama `triceps`.
+- Latihan overhead triceps extension lain tidak berubah.
+- Di scan alat, latihan baru ini masuk `ready` kalau dumbbell dan bench
+  terdeteksi, dan `needsMoreEquipment` dengan
+  `missingEquipmentOptions: [["bench"]]` kalau hanya dumbbell.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0051 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 30 November 2026 (migrasi 0050, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_overhead_dumbbell_triceps_extension`, "Seated
+  Overhead Triceps Extension (Dumbbell)" (label ID = EN). Alatnya dumbbell
+  **dan** bench (`requirements: [["dumbbell","bench"]]`), 3 set × 10 repetisi,
+  otot utama `triceps`.
+- `triceps_extension` ("Overhead Triceps Extension (Dumbbell)", berdiri,
+  dumbbell saja) tetap ada dan tidak berubah.
+- Di scan alat, latihan baru ini masuk `ready` kalau dumbbell dan bench
+  terdeteksi, dan `needsMoreEquipment` dengan
+  `missingEquipmentOptions: [["bench"]]` kalau hanya dumbbell.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0050 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 30 November 2026 (migrasi 0048 dan 0049, katalog saja; kontrak API
+tidak berubah):
+
+- `triceps_extension` berganti label dari "Ekstensi Trisep (Dumbbell)" /
+  "Triceps Extension (Dumbbell)" menjadi "Overhead Triceps Extension (Dumbbell)"
+  (label ID = EN). ID, alat, set/rep, otot, movement tags, dan media tetap.
+  Program yang memakainya otomatis menampilkan nama baru; riwayat workout lama
+  tetap menampilkan label yang tersimpan di snapshot.
+- Ada latihan gym baru `single_arm_overhead_dumbbell_triceps_extension`,
+  "Single-Arm Overhead Triceps Extension (Dumbbell)" (label ID = EN). Alatnya
+  dumbbell saja (`requirements: [["dumbbell"]]`), 3 set × 10 repetisi, otot
+  utama `triceps`. Di scan alat masuk `ready` kalau dumbbell terdeteksi.
+- `single_arm_overhead_cable_triceps_extension` (versi kabel) tidak berubah.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0048 dan 0049 sudah diterapkan di database Neon. Perubahan ini
+  langsung muncul di API tanpa deploy.
+
+Pembaruan 30 November 2026 (migrasi 0047, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_dumbbell_lateral_raise`, "Seated Lateral Raise
+  (Dumbbell)" (label ID = EN). Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 10 repetisi, otot utama
+  `shoulders`.
+- `raise` ("Lateral Raise (Dumbbell)", berdiri, dumbbell saja) tetap ada dan
+  tidak berubah.
+- Di scan alat, latihan baru ini masuk `ready` kalau dumbbell dan bench
+  terdeteksi, dan `needsMoreEquipment` dengan
+  `missingEquipmentOptions: [["bench"]]` kalau hanya dumbbell.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0047 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 30 November 2026 (migrasi 0046, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `bent_over_dumbbell_triceps_kickback`, "Bent-Over Triceps
+  Kickback (Dumbbell)" (label ID = EN). Gerakannya berdiri membungkuk dengan
+  kedua lengan sekaligus, tanpa bench. Alatnya dumbbell saja
+  (`requirements: [["dumbbell"]]`), 3 set × 12 repetisi, otot utama `triceps`.
+- `dumbbell_triceps_kickback` (versi bench, dumbbell + bench) tetap ada dan
+  tidak berubah.
+- Di scan alat, latihan baru ini masuk `ready` kalau dumbbell terdeteksi.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0046 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 29 November 2026 (migrasi 0045, katalog saja; kontrak API tidak
+berubah):
+
+- Empat latihan fly dumbbell berganti label. ID-nya tetap:
+
+  | ID | Label lama | Label baru (EN = ID) |
+  |---|---|---|
+  | `dumbbell_fly` | Fly (Dumbbell) | Chest Fly (Dumbbell) |
+  | `incline_dumbbell_fly` | Incline Fly (Dumbbell) | Incline Chest Fly (Dumbbell) |
+  | `decline_dumbbell_fly` | Decline Fly (Dumbbell) | Decline Chest Fly (Dumbbell) |
+  | `dumbbell_floor_fly` | Floor Fly (Dumbbell) | Floor Chest Fly (Dumbbell) |
+
+- Alat, set/rep, otot, movement tags, dan media tidak berubah.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Riwayat workout lama tetap menampilkan label yang tersimpan di snapshot.
+- Status: migrasi 0045 sudah diterapkan di database Neon. Label baru langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 29 November 2026 (migrasi 0044, katalog saja; kontrak API tidak
+berubah):
+
+- Dua latihan gym baru untuk trisep, keduanya memakai dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 12 repetisi, otot utama
+  `triceps`:
+  - `dumbbell_triceps_kickback`, "Triceps Kickback (Dumbbell)".
+  - `lying_dumbbell_triceps_extension`, "Lying Triceps Extension (Dumbbell)"
+    (skull crusher).
+- `triceps_extension` ("Triceps Extension (Dumbbell)", dumbbell saja) tetap ada
+  dan tidak berubah.
+- Di scan alat, keduanya masuk `ready` kalau dumbbell dan bench terdeteksi, dan
+  `needsMoreEquipment` dengan `missingEquipmentOptions: [["bench"]]` kalau hanya
+  dumbbell.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0044 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 29 November 2026 (migrasi 0043, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_dumbbell_shoulder_press`, "Seated Shoulder Press
+  (Dumbbell)" / "Press Bahu Duduk (Dumbbell)". Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 10 repetisi, otot utama
+  `shoulders` dan pendukung `triceps`.
+- `dumbbell_shoulder_press` ("Shoulder Press (Dumbbell)", dumbbell saja) tetap
+  ada dan tidak berubah.
+- Di scan alat, latihan baru masuk `ready` kalau dumbbell dan bench terdeteksi,
+  dan masuk `needsMoreEquipment` dengan `missingEquipmentOptions: [["bench"]]`
+  kalau hanya dumbbell.
+- Belum ada GIF, video, atau tutorial untuk latihan ini (`primaryMediaUrl: null`).
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0043 sudah diterapkan di database Neon. Karena hanya berupa
+  data, latihan ini langsung muncul di API tanpa deploy.
+
+Pembaruan 28 November 2026 (migrasi 0040, katalog saja; kontrak API tidak
+berubah):
+
+- Latihan `pec_deck_butterfly_machine` berganti label menjadi "Seated Butterfly
+  (Machine)" / "Seated Butterfly (Mesin)". ID-nya tetap.
+- Ada dua latihan gym baru:
+  - `seated_pec_deck_fly_machine` ("Seated Pec Deck Fly (Machine)"), memakai alat
+    baru `seated_pec_deck_fly_machine`.
+  - `seated_reverse_fly_machine` ("Seated Reverse Fly (Machine)"), memakai
+    `pec_deck_machine`.
+- Alat `pec_deck_machine` berganti nama menjadi "Butterfly Machine (Chest/Rear
+  Delt)".
+- `catalogVersion` exercise dan equipment naik, jadi segarkan cache katalog.
+- Riwayat workout lama tetap menampilkan label yang tersimpan di snapshot.
+- Status: migrasi 0040 belum diterapkan di database Neon, jadi perubahan ini
+  belum terlihat di API.
+
 Pembaruan 26 November 2026: record workout punya mode **lari** (`source: "run"`,
 `mode: "running"`), untuk lari live dengan GPS dan rute, maupun lari lampau yang
 diinput manual. Respons history dan `GET /workouts?mode=running` bisa berisi

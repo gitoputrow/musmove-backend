@@ -2,7 +2,9 @@
   "name": "musmove-backend",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev",
     "dev:vision": "node scripts/dev-with-vision.mjs",
@@ -17,19 +19,20 @@
     "catalogs:audit": "NODE_OPTIONS='--conditions=react-server' tsx scripts/audit-catalogs.ts",
     "test:follow-up": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/follow-up.test.ts",
     "test:onboarding": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/onboarding.test.ts",
-    "test:online": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/online.test.ts tests/api/manual-workout-migration.test.ts tests/api/remove-meals-budget.test.ts tests/api/workout-metrics.test.ts tests/api/workout-comparison.test.ts tests/api/workout-set-log.test.ts tests/api/running-workout.test.ts tests/contracts/online-openapi.test.ts",
+    "test:online": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/online.test.ts tests/api/manual-workout-migration.test.ts tests/api/remove-meals-budget.test.ts tests/api/workout-metrics.test.ts tests/api/workout-comparison.test.ts tests/api/workout-set-log.test.ts tests/api/running-workout.test.ts tests/api/exercise-media.test.ts tests/contracts/online-openapi.test.ts",
     "test:auth": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/auth-proxy.test.ts",
     "test:security": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/security.test.ts tests/db/migration-env.test.ts",
     "db:test-security": "NODE_OPTIONS='--conditions=react-server' tsx tests/api/security-integration.ts",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:test-schema": "tsx tests/db/schema-smoke.ts",
+    "media:upload": "tsx scripts/upload-exercise-media.ts",
     "db:test-api": "NODE_OPTIONS='--conditions=react-server' tsx tests/api/sync-integration.ts",
     "test:programs": "tsx --test tests/api/personalization.test.ts tests/api/focus.test.ts",
     "test:movement-tags": "tsx --test tests/api/movement-tags.test.ts",
     "db:test-movement-tags": "NODE_OPTIONS='--conditions=react-server' tsx tests/api/movement-tags-integration.ts",
     "test:nutrition": "tsx --test tests/api/nutrition.test.ts",
     "test:places": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/places.test.ts tests/api/place-opening-hours.test.ts tests/api/jakarta-places-catalog.test.ts tests/api/fitness-first-catalog.test.ts tests/api/gym-brands.test.ts tests/api/places-search.test.ts tests/api/place-google-maps.test.ts",
-    "test:equipment": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/equipment.test.ts tests/api/equipment-modes.test.ts tests/api/exercise-filters.test.ts tests/api/exercise-labels.test.ts",
+    "test:equipment": "NODE_OPTIONS='--conditions=react-server' tsx --test tests/api/equipment.test.ts tests/api/equipment-modes.test.ts tests/api/exercise-filters.test.ts tests/api/exercise-labels.test.ts tests/api/seated-pec-deck-migration.test.ts tests/api/seated-shoulder-press-migration.test.ts tests/api/triceps-bench-migration.test.ts tests/api/chest-fly-labels-migration.test.ts tests/api/bent-over-kickback-migration.test.ts tests/api/seated-lateral-raise-migration.test.ts tests/api/overhead-triceps-extension-label-migration.test.ts tests/api/single-arm-overhead-extension-migration.test.ts tests/api/seated-overhead-extension-migration.test.ts tests/api/seated-single-arm-overhead-extension-migration.test.ts tests/api/single-arm-lying-extension-migration.test.ts tests/api/exercise-families-migration.test.ts tests/api/front-raise-migration.test.ts",
     "db:test-equipment": "NODE_OPTIONS='--conditions=react-server' tsx tests/api/equipment-integration.ts",
     "test:vision": "services/equipment-vision/.venv/bin/python -m unittest discover -s services/equipment-vision -p 'test_*.py'",
     "test:vision-real": "NODE_OPTIONS='--conditions=react-server' tsx tests/api/equipment-vision-smoke.ts",
@@ -51,6 +54,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "3.1169.0",
     "@electric-sql/pglite": "^0.5.8",
     "@eslint/js": "^9",
     "@tailwindcss/turbopack": "^4",

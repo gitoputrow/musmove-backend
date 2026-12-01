@@ -79,6 +79,23 @@ yang terhubung. ID/nama/alias alat tetap sama.
 Security preflight lokal lolos. API Vercel perlu redeploy source terbaru agar
 respons equipment mengirim `modes` dan menerima filter `mode`.
 
+### Butterfly machine dan pec deck (migrasi 0040)
+
+Migrasi `0040_seated_pec_deck_fly` memisahkan dua mesin yang sebelumnya
+digabung:
+
+- `pec_deck_machine` tetap memakai ID yang sama, tetapi namanya menjadi
+  "Butterfly Machine (Chest/Rear Delt)". Ini mesin dua fungsi untuk fly dada dan
+  reverse fly. Aliasnya `butterfly machine`, `mesin butterfly`, dan
+  `rear delt fly machine`.
+- Alat baru `seated_pec_deck_fly_machine` ("Seated Pec Deck Fly Machine", modes
+  `["gym"]`) adalah mesin pec deck duduk yang hanya untuk fly dada. Alias
+  `pec deck` dipindah ke alat ini, ditambah `pec deck fly`, `mesin pec deck`, dan
+  `seated pec deck`.
+
+Katalog alat menjadi 40 alat (38 gym). Pilihan alat milik user tidak berubah.
+User yang mau memakai latihan Seated Pec Deck Fly perlu menandai alat baru ini.
+
 Pencarian exercise berdasarkan alat kini menggunakan `GET /api/v1/catalog/exercises?equipmentIds=...`.
 Hasil hanya menunjukkan exercise terkait dengan sedikitnya satu alat pilihan,
 bukan jaminan semua kebutuhan alat terpenuhi atau rekomendasi personal. Endpoint

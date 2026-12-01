@@ -1,7 +1,8 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { getDatabase } from "@/src/db/client";
-import { catalogState, equipmentCatalog, exerciseCatalog } from "@/src/db/schema";
+import { catalogState, equipmentCatalog, exerciseCatalog, exerciseFamilies } from "@/src/db/schema";
 import { badRequest } from "@/src/lib/api-error";
+import { exerciseNameColumns, familyJoin, withFamily } from "@/src/modules/catalog/exercises";
 import { matchEquipmentExercises, searchEquipment } from "./matching";
 
 export async function getEquipmentCatalog(query?: string, mode?: "gym" | "calisthenics") {
@@ -27,12 +28,13 @@ export async function getEquipmentExercises(ids: string[], mode?: "gym" | "calis
     if (!equipmentVersion || !exerciseVersion) throw new Error("Catalog migrations have not been applied");
     const rows = await tx.select({
       id: exerciseCatalog.id, mode: exerciseCatalog.mode, idLabel: exerciseCatalog.idLabel,
-      enLabel: exerciseCatalog.enLabel, defaultSets: exerciseCatalog.defaultSets,
+      enLabel: exerciseCatalog.enLabel, ...exerciseNameColumns, defaultSets: exerciseCatalog.defaultSets,
       defaultReps: exerciseCatalog.defaultReps, requirements: exerciseCatalog.requirements,
       trackingType: exerciseCatalog.trackingType, defaultDurationSeconds: exerciseCatalog.defaultDurationSeconds, muscleTargets: exerciseCatalog.muscleTargets,
-    }).from(exerciseCatalog).where(and(eq(exerciseCatalog.active, true), mode ? eq(exerciseCatalog.mode, mode) : undefined))
+    }).from(exerciseCatalog).innerJoin(exerciseFamilies, familyJoin)
+      .where(and(eq(exerciseCatalog.active, true), mode ? eq(exerciseCatalog.mode, mode) : undefined))
       .orderBy(asc(exerciseCatalog.enLabel), asc(exerciseCatalog.mode), asc(exerciseCatalog.id));
-    const supported = rows.filter((row) => row.requirements.every((group) => group.every((id) => known.has(id))));
+    const supported = rows.filter((row) => row.requirements.every((group) => group.every((id) => known.has(id)))).map(withFamily);
     return {
       equipmentCatalogVersion: equipmentVersion.toString(), exerciseCatalogVersion: exerciseVersion.toString(),
       selectedEquipment: ids.map((id) => equipment.find((item) => item.id === id)!),

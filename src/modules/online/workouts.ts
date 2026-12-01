@@ -13,6 +13,7 @@ import type { JsonObject } from "@/src/db/schema";
 import type { DatabaseTransaction } from "@/src/modules/sync/entities";
 import { getWorkoutComparison, type ComparisonWorkout } from "@/src/modules/workouts/comparison";
 import { groupWorkoutSetLog } from "@/src/modules/workouts/set-log";
+import { primaryMediaByExercise, snapshotPairs, withPrimaryMedia } from "@/src/modules/catalog/exercises";
 
 // One final submission, never a start/active/set-progress write. Mobile keeps
 // the performed prescription and complete set log in memory until finish.
@@ -52,7 +53,9 @@ export function recordCompletedWorkout(userId: string, key: string, input: z.inf
     });
     const item = await ctx.put("workout_session", input.id, "0", data);
     const comparison = await getWorkoutComparison(ctx.tx, userId, { ...data, id: input.id });
-    return { item: { ...publicItem(item), setLog: groupWorkoutSetLog(data.setLog, mode) }, exercises: createdExercises.map(publicItem), comparison };
+    const media = await primaryMediaByExercise(ctx.tx, snapshotPairs([data]));
+    return { item: { ...publicItem(item), exerciseSnapshot: withPrimaryMedia(data.exerciseSnapshot, mode, media),
+      setLog: groupWorkoutSetLog(data.setLog, mode) }, exercises: createdExercises.map(publicItem), comparison };
   });
 }
 
@@ -93,7 +96,9 @@ export function workoutDetail(userId: string, id: string) {
   return readOnline(userId, async tx => {
     const item = requireLive(await readItem(tx, userId, "workout_session", id));
     const workout = item as unknown as ComparisonWorkout;
-    return { item: { ...publicItem(item), setLog: groupWorkoutSetLog(workout.setLog, workout.mode) },
+    const media = await primaryMediaByExercise(tx, snapshotPairs([workout]));
+    return { item: { ...publicItem(item), exerciseSnapshot: withPrimaryMedia(workout.exerciseSnapshot, workout.mode, media),
+      setLog: groupWorkoutSetLog(workout.setLog, workout.mode) },
       comparison: await getWorkoutComparison(tx, userId, workout) };
   });
 }

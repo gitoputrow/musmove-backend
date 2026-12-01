@@ -2665,6 +2665,44 @@
                     }
                   ]
                 },
+                "shortLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+                },
+                "family": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+                },
                 "mode": {
                   "type": "string",
                   "enum": [
@@ -3615,6 +3653,44 @@
                 "type": "null"
               }
             ]
+          },
+          "shortLabel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
           }
         },
         "required": [
@@ -5160,12 +5236,57 @@
                     }
                   ]
                 },
+                "shortLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "family": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "mode": {
                   "type": "string",
                   "enum": [
                     "gym",
                     "calisthenics"
                   ]
+                },
+                "primaryMediaUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uri",
+                  "readOnly": true,
+                  "description": "GIF (primary angle) of the catalog exercise, resolved when read so later media also appears in old history. null for custom exercises or exercises without a GIF. Absent only in replayed pre-upgrade receipts. The videos and the tutorial are in GET /catalog/exercises/{mode}/{id}."
                 }
               },
               "required": [
@@ -5741,6 +5862,42 @@
                         "version",
                         "primary",
                         "secondary"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "shortLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "family": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
                       ],
                       "additionalProperties": false
                     },
@@ -6553,6 +6710,44 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "shortLabel": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+                    },
+                    "family": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 80
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 80
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
                     }
                   },
                   "required": [
@@ -6937,6 +7132,44 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "shortLabel": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+                    },
+                    "family": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "maxLength": 80
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 80
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
                     }
                   },
                   "required": [
@@ -7302,6 +7535,44 @@
                       "type": "null"
                     }
                   ]
+                },
+                "shortLabel": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
+                },
+                "family": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored."
                 }
               },
               "required": [

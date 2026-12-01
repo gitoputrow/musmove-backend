@@ -9,6 +9,17 @@ import type { DatabaseTransaction } from "@/src/modules/sync/entities";
 import { idSchema, listSchema, newExercisesSchema, resourceSchemas, versionSchema } from "./dto";
 import { columnsFor, expectVersion, mapRow, mutateOnline, payloadOf, publicItem, readItem, readOnline, requireLive, type Mutation, type Resource } from "./store";
 import { canonicalMeasurement } from "@/src/modules/workouts/canonical-measurement";
+import { exerciseNamesByExercise, withExerciseNames } from "@/src/modules/catalog/exercises";
+
+// Template names are projected when read and never stored in the program.
+async function presentItem(tx: DatabaseTransaction, type: Resource, item: Parameters<typeof publicItem>[0]) {
+  const value = publicItem(item);
+  const list = value.exercisePrescriptions;
+  if (type !== "custom_program" || !Array.isArray(list)) return value;
+  const mode = String(value.mode);
+  const names = await exerciseNamesByExercise(tx, (list as { id: string }[]).map(e => ({ mode, id: e.id })));
+  return { ...value, exercisePrescriptions: withExerciseNames(list as { id: string }[], mode, names) };
+}
 
 const tables = { custom_program: "custom_programs", user_exercise: "user_exercises", social_draft: "social_drafts" } as const;
 export function createSchema(type: Resource) {
@@ -58,12 +69,12 @@ export function listResource(userId: string, type: Resource, query: z.infer<type
       WHERE user_id=${userId} AND deleted_at IS NULL ${query.mode ? sql`AND mode=${query.mode}` : sql``}
       ${cursor ? sql`AND id > ${cursor.after}` : sql``} ORDER BY id LIMIT ${query.limit + 1}`);
     const page = rows.rows.slice(0, query.limit);
-    const items = page.map(row => publicItem(mapRow(row, row.id)));
+    const items = await Promise.all(page.map(row => presentItem(tx, type, mapRow(row, row.id))));
     return { items, nextCursor: rows.rows.length > query.limit ? signToken(scope, { after: page.at(-1)!.id, binding }) : null };
   });
 }
 export function detailResource(userId: string, type: Resource, id: string) {
-  return readOnline(userId, async tx => ({ item: publicItem(requireLive(await readItem(tx, userId, type, id))) }));
+  return readOnline(userId, async tx => ({ item: await presentItem(tx, type, requireLive(await readItem(tx, userId, type, id))) }));
 }
 export function createResource(userId: string, key: string, type: Resource, body: z.infer<ReturnType<typeof createSchema>>) {
   return mutateOnline(userId, key, `${type}.create`, body, async ctx => {
@@ -78,7 +89,7 @@ export function createResource(userId: string, key: string, type: Resource, body
       if (existing) throw conflict("RESOURCE_ID_REUSE", "Catalog exercise ID cannot be used for a custom exercise");
     }
     const item = await ctx.put(type, body.id, "0", data);
-    return { item: publicItem(item),
+    return { item: await presentItem(ctx.tx, type, item),
       ...(type === "custom_program" ? { exercises: await Promise.all(newExercisesSchema.parse(body.newExercises ?? []).map(async e => publicItem(requireLive(await readItem(ctx.tx, userId, "user_exercise", e.id))))) } : {}) };
   });
 }
@@ -93,7 +104,7 @@ export function patchResource(userId: string, key: string, type: Resource, id: s
       else if (newExercisesSchema.parse(body.newExercises ?? []).length) throw badRequest("EXERCISES_NOT_USED", "New exercises require updated exercisePrescriptions");
     }
     const item = await ctx.put(type, id, body.baseVersion, data);
-    return { item: publicItem(item),
+    return { item: await presentItem(ctx.tx, type, item),
       ...(type === "custom_program" ? { exercises: await Promise.all(newExercisesSchema.parse(body.newExercises ?? []).map(async e => publicItem(requireLive(await readItem(ctx.tx, userId, "user_exercise", e.id))))) } : {}) };
   });
 }

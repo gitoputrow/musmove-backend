@@ -10,10 +10,10 @@ BEGIN;
 GRANT USAGE ON SCHEMA public TO musmove_runtime;
 REVOKE CREATE ON SCHEMA public FROM musmove_runtime;
 GRANT SELECT ON TABLE
-  catalog_state, exercise_catalog, equipment_catalog, place_catalog,
+  catalog_state, exercise_catalog, exercise_families, equipment_catalog, place_catalog,
   workout_program_catalog, workout_program_exercises TO musmove_runtime;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE
-  catalog_state, exercise_catalog, equipment_catalog, place_catalog,
+  catalog_state, exercise_catalog, exercise_families, equipment_catalog, place_catalog,
   workout_program_catalog, workout_program_exercises FROM musmove_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
   users, profiles, training_preferences, custom_programs, user_exercises,

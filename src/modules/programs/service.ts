@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, gte, isNull, lte } from "drizzle-orm";
 import { getDatabase } from "@/src/db/client";
-import { catalogState, exerciseCatalog, profiles, trainingPreferences, workoutProgramCatalog, workoutProgramExercises, workoutSessions } from "@/src/db/schema";
+import { catalogState, exerciseCatalog, exerciseFamilies, profiles, trainingPreferences, workoutProgramCatalog, workoutProgramExercises, workoutSessions } from "@/src/db/schema";
 import { conflict } from "@/src/lib/api-error";
 import { personalizePrograms } from "./personalization";
 import type { DatabaseTransaction } from "@/src/modules/sync/entities";
 import { distributeFocusPrograms, readFocusAreas, resolveFocusFields, type FocusArea } from "./focus";
 import { validPrescription } from "@/src/modules/workouts/measurement";
+import { exerciseNameColumns, exerciseNamesByExercise, familyJoin, withExerciseNames } from "@/src/modules/catalog/exercises";
 
 export interface ProgramPreferences {
   mode: "gym" | "calisthenics";
@@ -38,6 +39,7 @@ export async function readProgramCatalog(transaction: DatabaseTransaction, userI
       id: exerciseCatalog.id,
       idLabel: exerciseCatalog.idLabel,
       enLabel: exerciseCatalog.enLabel,
+      ...exerciseNameColumns,
       sets: workoutProgramExercises.sets,
       reps: workoutProgramExercises.reps,
       trackingType: exerciseCatalog.trackingType,
@@ -48,7 +50,7 @@ export async function readProgramCatalog(transaction: DatabaseTransaction, userI
     }).from(workoutProgramExercises).innerJoin(exerciseCatalog, and(
       eq(workoutProgramExercises.mode, exerciseCatalog.mode),
       eq(workoutProgramExercises.exerciseId, exerciseCatalog.id),
-    )).orderBy(asc(workoutProgramExercises.position));
+    )).innerJoin(exerciseFamilies, familyJoin).orderBy(asc(workoutProgramExercises.position));
     const programs = templates.flatMap((template) => {
       const items = entries.filter((entry) => entry.programId === template.id);
       if (!items.length || items.some((entry) => !entry.active || !validPrescription(entry))) return [];
@@ -59,6 +61,7 @@ export async function readProgramCatalog(transaction: DatabaseTransaction, userI
         focus: template.focus,
         exercises: items.map((entry) => ({
           id: entry.id, idLabel: entry.idLabel, enLabel: entry.enLabel,
+          shortLabel: entry.shortLabel as string | null, family: { id: entry.familyId, label: entry.familyLabel } as { id: string; label: string } | null,
           sets: entry.sets, reps: entry.reps, targetWeightKg: null as number | null,
           requirements: entry.requirements,
           trackingType: entry.trackingType as "repetitions" | "duration", targetDurationSeconds: entry.targetDurationSeconds, muscleTargets: entry.muscleTargets,
@@ -89,7 +92,10 @@ export async function readProgramCatalog(transaction: DatabaseTransaction, userI
       lte(workoutSessions.finishedAt, new Date()),
     )).orderBy(desc(workoutSessions.finishedAt), desc(workoutSessions.id)).limit(20);
     const candidates = programs.filter((program) => program.mode === training.mode && preferences.focusAreas.some(area => area === program.focus));
-    const personalized = personalizePrograms(candidates, catalog, profile, preferences.equipment, history);
+    const raw = personalizePrograms(candidates, catalog, profile, preferences.equipment, history);
+    // Personalization may substitute exercises; name them after the substitution.
+    const names = await exerciseNamesByExercise(transaction, raw.programs.flatMap(p => p.exercises.map(e => ({ mode: p.mode, id: e.id }))));
+    const personalized = { ...raw, programs: raw.programs.map(p => ({ ...p, exercises: withExerciseNames(p.exercises, p.mode, names) })) };
     // Include inactive historical templates in focus rotation, not in candidates.
     // Custom/manual sessions and ambiguous legacy provenance must not pretend to
     // be completion of a public recommendation with an accidentally matching ID.

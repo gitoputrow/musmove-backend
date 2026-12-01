@@ -160,7 +160,25 @@ function measurementRules(schema: ObjectSchema | undefined, defaults = false) {
 const props = (s: ObjectSchema) => s.properties as Record<string, ObjectSchema>;
 measurementRules(schemas.ExercisePrescription);
 measurementRules((props(schemas.Workout).exerciseSnapshot.items as ObjectSchema));
+// Read-time projection from the exercise catalog, never stored in the snapshot.
+props(props(schemas.Workout).exerciseSnapshot.items as ObjectSchema).primaryMediaUrl = { type: ["string", "null"], format: "uri", readOnly: true,
+  description: "GIF (primary angle) of the catalog exercise, resolved when read so later media also appears in old history. null for custom exercises or exercises without a GIF. Absent only in replayed pre-upgrade receipts. The videos and the tutorial are in GET /catalog/exercises/{mode}/{id}." };
 measurementRules((props(schemas.CompletedWorkoutInput).exerciseSnapshot.items as ObjectSchema));
+// Read-time template names: added to program and custom program responses from
+// the current catalog; accepted but ignored on input so a program's exercises
+// can be sent back unchanged; never stored in programs or workout snapshots.
+function templateNames(schema: ObjectSchema | undefined) {
+  if (!schema) return;
+  const p = props(schema);
+  p.shortLabel = { ...p.shortLabel, description: "Template name: family label plus equipment, e.g. \"Triceps Extension (Dumbbell)\". Not unique across variations; English for every locale. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored." };
+  p.family = { ...p.family, description: "Master name shared by variations that differ only by position or arm/leg count, e.g. { id: \"triceps_extension\", label: \"Triceps Extension\" }. Set in program and custom program responses (null for account-owned exercises); accepted but ignored on input and never stored." };
+}
+templateNames(schemas.ExercisePrescription);
+templateNames(props(schemas.CompletedWorkoutInput).exerciseSnapshot.items as ObjectSchema);
+for (const name of ["CustomProgram", "CustomProgramCreate", "CustomProgramPatch"]) {
+  const root = name === "CustomProgram" ? schemas[name] : props(schemas[name])[name.endsWith("Create") ? "data" : "changes"];
+  templateNames(props(root).exercisePrescriptions?.items as ObjectSchema);
+}
 measurementRules(schemas.CustomExercise, true);
 measurementRules(props(schemas.CustomExerciseCreate).data, true);
 schemas.CustomExercisePatch.description = "Measurement defaults are validated after merging changes with existing state; omitted trackingType preserves it. Measurement kind and mode are immutable for an existing exercise ID.";

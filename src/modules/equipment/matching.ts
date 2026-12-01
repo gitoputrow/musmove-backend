@@ -22,9 +22,9 @@ export function searchEquipment<T extends EquipmentItem>(items: T[], query?: str
 // Each inner array is an AND group; outer arrays are alternatives (OR).
 // Similar-looking machines are not interchangeable, and optional mats must not
 // become an invented mandatory requirement for all bodyweight exercises.
-export function matchEquipmentExercises(exercises: EquipmentExercise[], equipmentIds: string[]) {
+export function matchEquipmentExercises<T extends EquipmentExercise>(exercises: T[], equipmentIds: string[]) {
   const available = new Set(equipmentIds);
-  const ready: (EquipmentExercise & { missingEquipmentOptions: string[][] })[] = [];
+  const ready: (T & { missingEquipmentOptions: string[][] })[] = [];
   const needsMoreEquipment: typeof ready = [];
   for (const exercise of exercises) {
     if (!exercise.requirements.some((group) => group.some((id) => available.has(id)))) continue;

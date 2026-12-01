@@ -61,6 +61,10 @@ export const exerciseSchema = z
     trackingType: trackingTypeSchema.optional(),
     targetDurationSeconds: holdSecondsSchema.nullable().optional(),
     muscleTargets: muscleTargetsSchema.nullable().optional(),
+    // Read-only template names echoed from program responses. Accepted so a
+    // client can send a program's exercises back unchanged; never stored.
+    shortLabel: z.string().max(80).nullable().optional(),
+    family: z.object({ id: z.string().max(80), label: z.string().max(80) }).strict().nullable().optional(),
   })
   .strict().refine(validPrescription, "Repetition targets require reps and no time; duration targets require seconds and null reps");
 

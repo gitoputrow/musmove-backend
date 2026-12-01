@@ -6,6 +6,7 @@ import { workoutSessions } from "@/src/db/schema";
 import { badRequest } from "@/src/lib/api-error";
 import { groupWorkoutSetLog } from "./set-log";
 import { listRunLog } from "./run";
+import { primaryMediaByExercise, snapshotPairs, withPrimaryMedia } from "@/src/modules/catalog/exercises";
 
 export const workoutQuerySchema = z
   .object({
@@ -71,9 +72,11 @@ export async function listWorkouts(
     .limit(query.limit + 1)
     .offset(offset);
   const hasMore = rows.length > query.limit;
+  const page = rows.slice(0, query.limit);
+  const media = await primaryMediaByExercise(getDatabase(), snapshotPairs(page));
 
   return {
-    items: rows.slice(0, query.limit).map((row) => ({
+    items: page.map((row) => ({
       id: row.id,
       version: row.version.toString(),
       planId: row.planId,
@@ -82,7 +85,7 @@ export async function listWorkouts(
       startedAt: row.startedAt.toISOString(),
       finishedAt: row.finishedAt?.toISOString() ?? null,
       recordedOn: row.recordedOn,
-      exerciseSnapshot: row.exerciseSnapshot,
+      exerciseSnapshot: withPrimaryMedia(row.exerciseSnapshot, row.mode, media),
       setLog: groupWorkoutSetLog(row.setLog, row.mode),
       legacyMetadata: row.legacyMetadata,
       resultMetrics: row.resultMetrics,

@@ -10,8 +10,8 @@ begin
    where table_schema = 'public'
      and table_type = 'BASE TABLE';
 
-  if application_table_count <> 28 then
-    raise exception 'expected 28 application tables, found %', application_table_count;
+  if application_table_count <> 29 then
+    raise exception 'expected 29 application tables, found %', application_table_count;
   end if;
 end
 $$;

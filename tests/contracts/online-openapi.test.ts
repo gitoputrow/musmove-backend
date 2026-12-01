@@ -43,6 +43,20 @@ test("Online OpenAPI artifact matches current DTO generator and all path items a
   assert.deepEqual(spec.components.schemas.Workout.properties.mode.enum, ["gym", "calisthenics", "mixed", "running"]);
   assert.deepEqual(spec.paths["/workouts"].get.parameters.find((p: { name: string }) => p.name === "mode").schema.enum, ["gym", "calisthenics", "mixed", "running"]);
   assert.ok(spec.components.schemas.Workout.properties.runLog);
+  const snapshotMedia = spec.components.schemas.Workout.properties.exerciseSnapshot.items.properties.primaryMediaUrl;
+  assert.equal(snapshotMedia.readOnly, true); assert.deepEqual(snapshotMedia.type, ["string", "null"]);
+  assert.ok(!spec.components.schemas.Workout.properties.exerciseSnapshot.items.required.includes("primaryMediaUrl"));
+  assert.equal(spec.components.schemas.CompletedWorkoutInput.properties.exerciseSnapshot.items.properties.primaryMediaUrl, undefined);
+  assert.ok(yaml.includes("  /catalog/exercises/{mode}/{id}:") && yaml.includes("operationId: getExerciseDetail"));
+  assert.ok(existsSync("app/api/v1/catalog/exercises/[mode]/[id]/route.ts"));
+  for (const field of ["videos:", "tutorialVideoUrl:", "primaryMediaUrl:"]) assert.ok(yaml.includes(field), field);
+  assert.ok(!yaml.includes("mediaUrls"), "mediaUrls was replaced by videos");
+  // Template names: required on catalog/equipment items, optional read-only echoes on prescriptions.
+  for (const field of ["ExerciseFamily:", "ExerciseShortLabel:", "required: [id, mode, idLabel, enLabel, shortLabel, family,"]) assert.ok(yaml.includes(field), field);
+  for (const schema of [spec.components.schemas.ExercisePrescription, spec.components.schemas.CustomProgram.properties.exercisePrescriptions.items]) {
+    assert.ok(schema.properties.shortLabel && schema.properties.family);
+    assert.ok(!(schema.required ?? []).includes("shortLabel") && !(schema.required ?? []).includes("family"));
+  }
   assert.deepEqual(spec.components.schemas.CompletedWorkoutInput.properties.source.enum, ["custom", "recommended", "manual", "record", "run"]);
   assert.deepEqual(spec.components.schemas.CompletedWorkoutInput.properties.run.properties.distanceSource.enum, ["gps", "manual"]);
   assert.equal(spec.components.schemas.CompletedWorkoutInput.properties.run.properties.avgPaceSecondsPerKm, undefined);

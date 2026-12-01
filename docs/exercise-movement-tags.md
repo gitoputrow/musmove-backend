@@ -1,5 +1,65 @@
 # Exercise movement tags
 
+Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
+`family_id` dan `short_label` di `exercise_catalog`; tag dan label lengkap tidak
+berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
+`short_label` (label family + alat dalam kurung dari label lengkap).
+
+Setelah migrasi 0054 terdapat 155 exercise tersimpan (125 gym, 30 calisthenics)
+dan 98 family. Migrasi 0054 menambah `dumbbell_front_raise` (berdiri, kedua
+dumbbell diangkat ke depan bersamaan; dumbbell saja) dengan tag eksplisit di
+migrasi tersebut, sekaligus family baru `front_raise` ("Front Raise") dan
+`short_label` "Front Raise (Dumbbell)".
+
+Setelah migrasi 0052 terdapat 154 exercise tersimpan (124 gym, 30 calisthenics).
+Migrasi 0052 menambah `single_arm_lying_dumbbell_triceps_extension`
+(single-arm skull crusher, berbaring di bench; dumbbell + bench) dengan tag
+eksplisit di migrasi tersebut. `lying_dumbbell_triceps_extension` tetap versi
+dua tangan.
+
+Setelah migrasi 0051 terdapat 153 exercise tersimpan (123 gym, 30 calisthenics).
+Migrasi 0051 menambah `seated_single_arm_overhead_dumbbell_triceps_extension`
+(duduk di bench, satu dumbbell di satu tangan; dumbbell + bench) dengan tag
+eksplisit di migrasi tersebut.
+
+Setelah migrasi 0050 terdapat 152 exercise tersimpan (122 gym, 30 calisthenics).
+Migrasi 0050 menambah `seated_overhead_dumbbell_triceps_extension` (duduk di
+bench, satu dumbbell dipegang dua tangan; dumbbell + bench) dengan tag eksplisit
+di migrasi tersebut. `triceps_extension` tetap versi berdiri.
+
+Setelah migrasi 0049 terdapat 151 exercise tersimpan (121 gym, 30 calisthenics).
+Migrasi 0049 menambah `single_arm_overhead_dumbbell_triceps_extension` (berdiri,
+satu dumbbell di satu tangan; dumbbell saja) dengan tag eksplisit di migrasi
+tersebut. Migrasi 0048 hanya mengganti label `triceps_extension` menjadi
+"Overhead Triceps Extension (Dumbbell)"; ID dan tag tidak berubah.
+
+Setelah migrasi 0047 terdapat 150 exercise tersimpan (120 gym, 30 calisthenics).
+Migrasi 0047 menambah `seated_dumbbell_lateral_raise` (duduk di bench, kedua
+lengan sekaligus; dumbbell + bench) dengan tag eksplisit di migrasi tersebut.
+`raise` tetap versi berdiri.
+
+Setelah migrasi 0046 terdapat 149 exercise tersimpan (119 gym, 30 calisthenics).
+Migrasi 0046 menambah `bent_over_dumbbell_triceps_kickback` (berdiri membungkuk,
+kedua lengan sekaligus, tanpa bench; dumbbell saja) dengan tag eksplisit di
+migrasi tersebut. `dumbbell_triceps_kickback` tetap versi bench.
+
+Migrasi 0045 hanya mengganti label empat fly dumbbell menjadi "Chest Fly";
+ID dan tag tidak berubah.
+
+Setelah migrasi 0044 terdapat 148 exercise tersimpan (118 gym, 30 calisthenics).
+Migrasi 0044 menambah `dumbbell_triceps_kickback` (satu lutut dan satu tangan di
+bench, badan condong) dan `lying_dumbbell_triceps_extension` (skull crusher,
+berbaring di bench), keduanya dumbbell + bench, dengan tag eksplisit di migrasi
+tersebut. `triceps_extension` tetap versi overhead.
+
+Setelah migrasi 0043 terdapat 146 exercise tersimpan (116 gym, 30 calisthenics).
+Migrasi 0043 menambah `seated_dumbbell_shoulder_press` (dumbbell + bench) dengan
+tag eksplisit di migrasi tersebut.
+
+Setelah migrasi 0040 terdapat 145 exercise tersimpan (115 gym, 30 calisthenics).
+Migrasi 0040 menambah `seated_pec_deck_fly_machine` dan `seated_reverse_fly_machine`
+dengan tag eksplisit di migrasi tersebut.
+
 Setelah migrasi0027 terdapat 143 exercise tersimpan (113 gym, 30 calisthenics),
 termasuk dua row nonaktif yang dipertahankan untuk histori. Lima variasi baru
 memiliki tag eksplisit pada migrasi0026. Setelah migrasi0025 terdapat 125 exercise.
@@ -117,6 +177,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `barbell_seal_row` — Barbell Seal Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `bench_press` — Barbell bench press | `shoulder`, `elbow`, `wrist` |
 | gym | `bent_over_dumbbell_row` — Bent-Over Dumbbell Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
+| gym | `bent_over_dumbbell_triceps_kickback` — Bent-Over Triceps Kickback (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee` |
 | gym | `bulgarian_split_squat` — Bulgarian split squat | `wrist`, `back`, `hip`, `knee`, `ankle`, `deep_knee_bend`, `balance_challenge` |
 | gym | `calf_raise` — Dumbbell calf raise | `wrist`, `ankle`, `balance_challenge` |
 | gym | `chair_sit_to_stand` — Chair sit-to-stand | `back`, `hip`, `knee`, `ankle` |
@@ -129,14 +190,16 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `decline_barbell_bench_press` — Decline Barbell Bench Press | `shoulder`, `elbow`, `wrist` |
 | gym | `decline_chest_press_machine` — Decline Chest Press Machine | `shoulder`, `elbow`, `wrist` |
 | gym | `decline_dumbbell_bench_press` — Decline Dumbbell Bench Press | `shoulder`, `elbow`, `wrist` |
-| gym | `decline_dumbbell_fly` — Decline Dumbbell Fly | `shoulder`, `elbow`, `wrist` |
-| gym | `dumbbell_floor_fly` — Dumbbell Floor Fly | `shoulder`, `elbow`, `wrist`, `floor_transfer` |
-| gym | `dumbbell_fly` — Dumbbell fly | `shoulder`, `elbow`, `wrist` |
+| gym | `decline_dumbbell_fly` — Decline Chest Fly (Dumbbell) | `shoulder`, `elbow`, `wrist` |
+| gym | `dumbbell_floor_fly` — Floor Chest Fly (Dumbbell) | `shoulder`, `elbow`, `wrist`, `floor_transfer` |
+| gym | `dumbbell_fly` — Chest Fly (Dumbbell) | `shoulder`, `elbow`, `wrist` |
+| gym | `dumbbell_front_raise` — Front Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `dumbbell_pullover` — Dumbbell Pullover | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `dumbbell_renegade_row` — Dumbbell Renegade Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `floor_transfer`, `balance_challenge` |
 | gym | `dumbbell_seal_row` — Dumbbell Seal Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `dumbbell_shoulder_press` — Dumbbell shoulder press | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `dumbbell_squeeze_press` — Dumbbell Squeeze Press | `shoulder`, `elbow`, `wrist` |
+| gym | `dumbbell_triceps_kickback` — Triceps Kickback (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee` |
 | gym | `face_pull` — Face pull | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `flat_bench_cable_chest_press` — Flat Bench Cable Chest Press | `shoulder`, `elbow`, `wrist` |
 | gym | `flat_bench_cable_fly` — Flat Bench Cable Fly | `shoulder`, `elbow`, `wrist` |
@@ -151,7 +214,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `incline_bench_cable_fly` — Incline Bench Cable Fly | `shoulder`, `elbow`, `wrist` |
 | gym | `incline_bench_dumbbell_row` — Incline Bench Dumbbell Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `incline_chest_press_machine` — Incline Chest Press Machine | `shoulder`, `elbow`, `wrist` |
-| gym | `incline_dumbbell_fly` — Incline Dumbbell Fly | `shoulder`, `elbow`, `wrist` |
+| gym | `incline_dumbbell_fly` — Incline Chest Fly (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `incline_dumbbell_press` — Incline dumbbell press | `shoulder`, `elbow`, `wrist` |
 | gym | `iso_lateral_row_machine` — Iso-Lateral Row Machine | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `landmine_single_arm_row` — Landmine Single-Arm Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
@@ -167,20 +230,29 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `neutral_grip_lat_pulldown` — Neutral-Grip Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `overhead_press` — Barbell overhead press | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `paused_barbell_bench_press` — Paused Barbell Bench Press | `shoulder`, `elbow`, `wrist` |
-| gym | `pec_deck_butterfly_machine` — Pec Deck / Butterfly Machine | `shoulder`, `elbow`, `wrist` |
+| gym | `pec_deck_butterfly_machine` — Seated Butterfly (Machine) | `shoulder`, `elbow`, `wrist` |
 | gym | `pendlay_row` — Pendlay Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `press` — Dumbbell floor press | `shoulder`, `elbow`, `wrist`, `floor_transfer` |
 | gym | `pullover_machine` — Pullover Machine | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `raise` — Lateral raise | `shoulder`, `elbow`, `wrist` |
 | gym | `reverse_grip_lat_pulldown` — Reverse-Grip Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
+| gym | `lying_dumbbell_triceps_extension` — Lying Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `romanian_deadlift` — Romanian deadlift | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee`, `balance_challenge` |
 | gym | `row` — Dumbbell row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `seated_cable_row` — Seated cable row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `seated_chest_press_machine` — Seated Chest Press Machine | `shoulder`, `elbow`, `wrist` |
+| gym | `seated_dumbbell_lateral_raise` — Seated Lateral Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
+| gym | `seated_dumbbell_shoulder_press` — Seated Shoulder Press (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
+| gym | `seated_overhead_dumbbell_triceps_extension` — Seated Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
+| gym | `seated_pec_deck_fly_machine` — Seated Pec Deck Fly (Machine) | `shoulder`, `elbow`, `wrist` |
+| gym | `seated_reverse_fly_machine` — Seated Reverse Fly (Machine) | `shoulder`, `elbow`, `wrist`, `back` |
+| gym | `seated_single_arm_overhead_dumbbell_triceps_extension` — Seated Single-Arm Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `single_arm_cable_chest_press` — Single-Arm Cable Chest Press | `shoulder`, `elbow`, `wrist`, `back`, `balance_challenge` |
 | gym | `single_arm_cable_row` — Single-Arm Cable Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `single_arm_dumbbell_bench_press` — Single-Arm Dumbbell Bench Press | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `single_arm_lat_pulldown` — Single-Arm Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
+| gym | `single_arm_lying_dumbbell_triceps_extension` — Single-Arm Lying Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist` |
+| gym | `single_arm_overhead_dumbbell_triceps_extension` — Single-Arm Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `smith_machine_bench_press` — Smith Machine Bench Press | `shoulder`, `elbow`, `wrist` |
 | gym | `smith_machine_decline_bench_press` — Smith Machine Decline Bench Press | `shoulder`, `elbow`, `wrist` |
 | gym | `smith_machine_incline_bench_press` — Smith Machine Incline Bench Press | `shoulder`, `elbow`, `wrist` |
@@ -191,7 +263,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `straight_arm_cable_pulldown` — Straight-Arm Cable Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `overhead_reach` |
 | gym | `supported_reverse_lunge` — Supported reverse lunge | `hip`, `knee`, `ankle`, `deep_knee_bend` |
 | gym | `t_bar_row` — T-Bar Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
-| gym | `triceps_extension` — Dumbbell triceps extension | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
+| gym | `triceps_extension` — Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `underhand_barbell_row` — Underhand Barbell Row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `underhand_seated_cable_row` — Underhand Seated Cable Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `wide_grip_lat_pulldown` — Wide-Grip Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
