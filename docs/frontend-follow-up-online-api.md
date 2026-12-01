@@ -1,5 +1,23 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 1 Desember 2026 (migrasi 0055, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_dumbbell_front_raise`, "Seated Front Raise
+  (Dumbbell)" (label ID = EN). Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 10 repetisi, otot utama
+  `shoulders`.
+- Family `front_raise` ("Front Raise"), `shortLabel: "Front Raise (Dumbbell)"`,
+  sama dengan versi berdiri `dumbbell_front_raise` yang tidak berubah. Pakai
+  `id` atau label lengkap untuk membedakan keduanya.
+- Di scan alat, latihan ini masuk `ready` kalau dumbbell dan bench terdeteksi,
+  dan `needsMoreEquipment` dengan `missingEquipmentOptions: [["bench"]]` kalau
+  hanya dumbbell.
+- Media: GIF, video utama, dan `tutorialVideoUrl` YouTube sudah tersedia.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0055 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
 Pembaruan 1 Desember 2026 (migrasi 0054, katalog saja; kontrak API tidak
 berubah):
 

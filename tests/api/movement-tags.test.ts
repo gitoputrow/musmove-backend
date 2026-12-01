@@ -9,10 +9,10 @@ function tags(mode: "gym" | "calisthenics", id: string) {
   return row.tags;
 }
 
-test("155 explicit unique annotations, all using nonempty known tags", () => {
-  assert.equal(reviewedMovementTags.length, 155);
-  assert.equal(new Set(reviewedMovementTags.map((r) => `${r.mode}/${r.id}`)).size, 155);
-  assert.equal(reviewedMovementTags.filter((r) => r.mode === "gym").length, 125);
+test("156 explicit unique annotations, all using nonempty known tags", () => {
+  assert.equal(reviewedMovementTags.length, 156);
+  assert.equal(new Set(reviewedMovementTags.map((r) => `${r.mode}/${r.id}`)).size, 156);
+  assert.equal(reviewedMovementTags.filter((r) => r.mode === "gym").length, 126);
   assert.equal(reviewedMovementTags.filter((r) => r.mode === "calisthenics").length, 30);
   assert.ok(reviewedMovementTags.every((r) => validMovementTags(r.tags)));
   assert.equal(MOVEMENT_TAGS.length, 11);

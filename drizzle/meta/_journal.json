@@ -386,6 +386,13 @@
       "when": 1791657682475,
       "tag": "0054_dumbbell_front_raise",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1791657682476,
+      "tag": "0055_seated_dumbbell_front_raise",
+      "breakpoints": true
     }
   ]
 }
