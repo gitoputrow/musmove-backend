@@ -15,6 +15,8 @@ butuh deploy backend):
   respons tidak berubah.
 - `q` kosong, hanya spasi/tanda baca, atau lebih dari 120 karakter ditolak
   `400 VALIDATION_ERROR`. Disarankan debounce input pencarian di client.
+- Panduan lengkap pencarian dan pagination:
+  `docs/frontend-pencarian-dan-pagination-exercise.md`.
 
 Pembaruan 2 Desember 2026 (pagination opsional `GET /catalog/exercises`; aditif,
 butuh deploy backend):
