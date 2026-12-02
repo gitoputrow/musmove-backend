@@ -5,6 +5,18 @@ Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
 berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
 `short_label` (label family + alat dalam kurung dari label lengkap).
 
+Setelah migrasi 0058 terdapat 159 exercise tersimpan (129 gym, 30 calisthenics)
+dan 98 family. Migrasi 0058 menambah `single_arm_dumbbell_preacher_curl`
+(berdiri, lengan atas bertumpu di sandaran bench incline, satu dumbbell di-curl
+dengan grip underhand; dumbbell + bench) dengan tag eksplisit di migrasi
+tersebut, masuk family `curl` yang sudah ada.
+
+Setelah migrasi 0057 terdapat 158 exercise tersimpan (128 gym, 30 calisthenics)
+dan 98 family. Migrasi 0057 menambah `seated_dumbbell_hammer_curl` (duduk di
+flat bench, kedua dumbbell di-curl bersamaan dengan grip netral; dumbbell +
+bench) dengan tag eksplisit di migrasi tersebut, masuk family `hammer_curl`
+yang sudah ada. `hammer_curl` tetap versi berdiri.
+
 Setelah migrasi 0056 terdapat 157 exercise tersimpan (127 gym, 30 calisthenics)
 dan 98 family. Migrasi 0056 menambah `seated_dumbbell_curl` (duduk di flat
 bench, kedua dumbbell di-curl bersamaan; dumbbell + bench) dengan tag eksplisit
@@ -255,6 +267,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `seated_chest_press_machine` — Seated Chest Press Machine | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_curl` — Seated Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `seated_dumbbell_front_raise` — Seated Front Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
+| gym | `seated_dumbbell_hammer_curl` — Seated Hammer Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `seated_dumbbell_lateral_raise` — Seated Lateral Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_shoulder_press` — Seated Shoulder Press (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `seated_overhead_dumbbell_triceps_extension` — Seated Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
@@ -264,6 +277,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `single_arm_cable_chest_press` — Single-Arm Cable Chest Press | `shoulder`, `elbow`, `wrist`, `back`, `balance_challenge` |
 | gym | `single_arm_cable_row` — Single-Arm Cable Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `single_arm_dumbbell_bench_press` — Single-Arm Dumbbell Bench Press | `shoulder`, `elbow`, `wrist`, `back` |
+| gym | `single_arm_dumbbell_preacher_curl` — Single-Arm Preacher Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `single_arm_lat_pulldown` — Single-Arm Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `single_arm_lying_dumbbell_triceps_extension` — Single-Arm Lying Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `single_arm_overhead_dumbbell_triceps_extension` — Single-Arm Overhead Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |

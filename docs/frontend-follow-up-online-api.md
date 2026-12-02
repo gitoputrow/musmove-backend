@@ -1,5 +1,42 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 2 Desember 2026 (migrasi 0058, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `single_arm_dumbbell_preacher_curl`, "Single-Arm
+  Preacher Curl (Dumbbell)" (label ID = EN). Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 12 repetisi, otot utama
+  `biceps`, pendukung `forearms`.
+- Family `curl` ("Curl"), `shortLabel: "Curl (Dumbbell)"`, sama dengan `curl`
+  dan `seated_dumbbell_curl` yang tidak berubah. Pakai `id` atau label lengkap
+  untuk membedakannya.
+- Di scan alat, latihan ini masuk `ready` kalau dumbbell dan bench terdeteksi,
+  dan `needsMoreEquipment` dengan `missingEquipmentOptions: [["bench"]]` kalau
+  hanya dumbbell.
+- Media: GIF, video utama, dan `tutorialVideoUrl` YouTube sudah tersedia.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0058 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
+Pembaruan 2 Desember 2026 (migrasi 0057, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `seated_dumbbell_hammer_curl`, "Seated Hammer Curl
+  (Dumbbell)" (label ID = EN). Alatnya dumbbell **dan** bench
+  (`requirements: [["dumbbell","bench"]]`), 3 set × 10 repetisi, otot utama
+  `biceps`, pendukung `forearms`.
+- Family `hammer_curl` ("Hammer Curl"), `shortLabel: "Hammer Curl (Dumbbell)"`,
+  sama dengan versi berdiri `hammer_curl` yang tidak berubah. Pakai `id` atau
+  label lengkap untuk membedakan keduanya.
+- Di scan alat, latihan ini masuk `ready` kalau dumbbell dan bench terdeteksi,
+  dan `needsMoreEquipment` dengan `missingEquipmentOptions: [["bench"]]` kalau
+  hanya dumbbell.
+- Media: GIF, video utama, dan `tutorialVideoUrl` YouTube sudah tersedia.
+  `hammer_curl` (versi berdiri) juga sudah punya GIF, video utama, dan tutorial.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0057 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
 Pembaruan 1 Desember 2026 (migrasi 0056, katalog saja; kontrak API tidak
 berubah):
 
