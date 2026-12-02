@@ -76,12 +76,14 @@ Contoh (data katalog saat ini; `catalogVersion` di production bisa berbeda):
 
 | id | enLabel | shortLabel |
 |---|---|---|
-| `curl` | Curl (Dumbbell) | Curl (Dumbbell) |
+| `curl` | Bicep Curl (Dumbbell) | Bicep Curl (Dumbbell) |
 | `hammer_curl` | Hammer Curl (Dumbbell) | Hammer Curl (Dumbbell) |
 | `leg_curl` | Leg Curl (Machine) | Leg Curl (Machine) |
-| `seated_dumbbell_curl` | Seated Curl (Dumbbell) | Curl (Dumbbell) |
+| `seated_dumbbell_curl` | Seated Bicep Curl (Dumbbell) | Bicep Curl (Dumbbell) |
 | `seated_dumbbell_hammer_curl` | Seated Hammer Curl (Dumbbell) | Hammer Curl (Dumbbell) |
-| `single_arm_dumbbell_preacher_curl` | Single-Arm Preacher Curl (Dumbbell) | Curl (Dumbbell) |
+| `single_arm_dumbbell_preacher_curl` | Single-Arm Preacher Curl (Dumbbell) | Preacher Curl (Dumbbell) |
+
+`GET /api/v1/catalog/exercises?q=bicep` → `curl`, `seated_dumbbell_curl`.
 
 `GET /api/v1/catalog/exercises?q=single%20arm%20row` →
 `landmine_single_arm_row`, `row` ("Single-Arm Row (Dumbbell)"),

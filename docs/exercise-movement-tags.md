@@ -5,6 +5,13 @@ Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
 berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
 `short_label` (label family + alat dalam kurung dari label lengkap).
 
+Migrasi 0060 hanya mengganti nama: `curl` menjadi "Bicep Curl (Dumbbell)",
+`seated_dumbbell_curl` menjadi "Seated Bicep Curl (Dumbbell)", dan family `curl`
+menjadi "Bicep Curl". `single_arm_dumbbell_preacher_curl` tetap bernama
+"Single-Arm Preacher Curl (Dumbbell)" dan pindah ke family baru
+`preacher_curl` ("Preacher Curl"). Hammer curl tidak berubah. Setelah 0060
+terdapat 99 family; jumlah exercise dan tag tidak berubah.
+
 Migrasi 0059 hanya mengganti label `row` menjadi "Single-Arm Row (Dumbbell)";
 jumlah exercise, family, short label, dan tag tidak berubah.
 
@@ -213,7 +220,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `chest_supported_dumbbell_row` — Chest-Supported Dumbbell Row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `chest_supported_row_machine` — Chest-Supported Row Machine | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `close_grip_lat_pulldown` — Close-Grip Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
-| gym | `curl` — Dumbbell curl | `elbow`, `wrist` |
+| gym | `curl` — Bicep Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `dead_bug` — Dead bug | `shoulder`, `back`, `hip`, `floor_transfer` |
 | gym | `deadlift` — Barbell deadlift | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee`, `ankle`, `balance_challenge` |
 | gym | `decline_barbell_bench_press` — Decline Barbell Bench Press | `shoulder`, `elbow`, `wrist` |
@@ -270,7 +277,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `row` — Single-Arm Row (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `seated_cable_row` — Seated cable row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `seated_chest_press_machine` — Seated Chest Press Machine | `shoulder`, `elbow`, `wrist` |
-| gym | `seated_dumbbell_curl` — Seated Curl (Dumbbell) | `elbow`, `wrist` |
+| gym | `seated_dumbbell_curl` — Seated Bicep Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `seated_dumbbell_front_raise` — Seated Front Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_hammer_curl` — Seated Hammer Curl (Dumbbell) | `elbow`, `wrist` |
 | gym | `seated_dumbbell_lateral_raise` — Seated Lateral Raise (Dumbbell) | `shoulder`, `elbow`, `wrist` |

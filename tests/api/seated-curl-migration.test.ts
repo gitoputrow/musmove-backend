@@ -68,12 +68,13 @@ test("0056 adds the seated dumbbell curl to the curl family and leaves the stand
     await db.exec(migrations[index].sql.join("\n"));
     assert.deepEqual(await catalog(), before);
 
-    // API: template name; equipment scan ready with dumbbell + bench, bench missing with dumbbell only.
+    // API after every later migration (0060 renames the family to "Bicep Curl"); equipment scan ready with
+    // dumbbell + bench, bench missing with dumbbell only.
     for (const migration of migrations.slice(index + 1)) await db.exec(migration.sql.join("\n"));
     globals.musmoveDatabase = drizzle(db, { schema }) as unknown as Database;
     const detail = await getExerciseDetail({ mode: "gym", id: added });
     assert.deepEqual({ shortLabel: detail.exercise.shortLabel, family: detail.exercise.family },
-      { shortLabel: "Curl (Dumbbell)", family: { id: "curl", label: "Curl" } });
+      { shortLabel: "Bicep Curl (Dumbbell)", family: { id: "curl", label: "Bicep Curl" } });
     const complete = await getEquipmentExercises(["dumbbell", "bench"], "gym");
     const dumbbellOnly = await getEquipmentExercises(["dumbbell"], "gym");
     assert.ok(complete.ready.some(e => e.id === added));

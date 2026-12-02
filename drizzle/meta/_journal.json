@@ -421,6 +421,13 @@
       "when": 1791657682480,
       "tag": "0059_single_arm_dumbbell_row_label",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1791657682481,
+      "tag": "0060_bicep_curl_labels",
+      "breakpoints": true
     }
   ]
 }

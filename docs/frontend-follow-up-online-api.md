@@ -1,5 +1,26 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 2 Desember 2026 (migrasi 0060, label katalog saja; kontrak API tidak
+berubah):
+
+- `curl`: "Curl (Dumbbell)" → "Bicep Curl (Dumbbell)" (`idLabel`, `enLabel`,
+  dan `shortLabel`).
+- `seated_dumbbell_curl`: "Seated Curl (Dumbbell)" → "Seated Bicep Curl
+  (Dumbbell)", `shortLabel: "Bicep Curl (Dumbbell)"`.
+- Family `curl` berganti label dari "Curl" menjadi "Bicep Curl" (ID tetap
+  `curl`).
+- `single_arm_dumbbell_preacher_curl` tetap bernama "Single-Arm Preacher Curl
+  (Dumbbell)", tetapi pindah ke family baru `preacher_curl` ("Preacher Curl")
+  dengan `shortLabel: "Preacher Curl (Dumbbell)"`.
+- Hammer curl (`hammer_curl`, `seated_dumbbell_hammer_curl`) dan `leg_curl`
+  tidak berubah. ID, alat, otot, media, dan program tersimpan juga tetap;
+  riwayat workout lama tetap menampilkan nama saat dicatat. Cocokkan latihan
+  lewat `id`, bukan label. Kalau UI mengelompokkan berdasarkan `family.id`,
+  preacher curl sekarang ada di kelompok sendiri.
+- `q=bicep` sekarang menemukan `curl` dan `seated_dumbbell_curl`.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0060 sudah diterapkan di database Neon, tanpa deploy.
+
 Pembaruan 2 Desember 2026 (pencarian `q` di `GET /catalog/exercises`; aditif,
 butuh deploy backend):
 
