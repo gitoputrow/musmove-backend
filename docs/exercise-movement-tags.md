@@ -5,6 +5,9 @@ Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
 berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
 `short_label` (label family + alat dalam kurung dari label lengkap).
 
+Migrasi 0059 hanya mengganti label `row` menjadi "Single-Arm Row (Dumbbell)";
+jumlah exercise, family, short label, dan tag tidak berubah.
+
 Setelah migrasi 0058 terdapat 159 exercise tersimpan (129 gym, 30 calisthenics)
 dan 98 family. Migrasi 0058 menambah `single_arm_dumbbell_preacher_curl`
 (berdiri, lengan atas bertumpu di sandaran bench incline, satu dumbbell di-curl
@@ -158,7 +161,9 @@ press memerlukan ID/panduan terpisah. Tidak semua gerakan bahu disebut overhead.
 Beberapa nama lama tidak menentukan semua detail teknik, sehingga batasnya
 dicatat di sini, bukan ditambahkan sebagai atribut database baru:
 
-- `row` gym memakai asumsi dumbbell row dengan hinge; katalog tidak mensyaratkan
+- `row` gym adalah single-arm dumbbell row ("Single-Arm Row (Dumbbell)" sejak
+  migrasi 0059; versi dua tangan adalah `bent_over_dumbbell_row`). Tag memakai
+  asumsi dumbbell row dengan hinge; katalog tidak mensyaratkan
   bench sehingga pembatasan keseimbangan/hinge diterapkan secara konservatif.
 - `single_arm_cable_row` memakai varian seated; varian standing sudah mempunyai
   ID terpisah. `leg_curl` mencakup seated/prone machine di atas mesin, bukan lantai.
@@ -262,7 +267,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `reverse_grip_lat_pulldown` — Reverse-Grip Lat Pulldown | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `lying_dumbbell_triceps_extension` — Lying Triceps Extension (Dumbbell) | `shoulder`, `elbow`, `wrist` |
 | gym | `romanian_deadlift` — Romanian deadlift | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee`, `balance_challenge` |
-| gym | `row` — Dumbbell row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
+| gym | `row` — Single-Arm Row (Dumbbell) | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `seated_cable_row` — Seated cable row | `shoulder`, `elbow`, `wrist`, `back` |
 | gym | `seated_chest_press_machine` — Seated Chest Press Machine | `shoulder`, `elbow`, `wrist` |
 | gym | `seated_dumbbell_curl` — Seated Curl (Dumbbell) | `elbow`, `wrist` |

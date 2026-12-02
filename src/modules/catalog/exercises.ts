@@ -1,8 +1,10 @@
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDatabase } from "@/src/db/client";
 import { catalogState, equipmentCatalog, exerciseCatalog, exerciseFamilies } from "@/src/db/schema";
 import { ApiError, badRequest } from "@/src/lib/api-error";
+import { signToken, verifyToken } from "@/src/lib/signed-token";
+import { canonicalRequestHash } from "@/src/modules/sync/encoding";
 import type { DatabaseTransaction } from "@/src/modules/sync/entities";
 import { matchesEquipmentCategory, matchesMuscleTargets, type ExerciseQuery } from "./exercise-query";
 
@@ -20,7 +22,23 @@ export function withFamily<T extends { familyId: string; familyLabel: string }>(
   return { ...rest, family: { id: familyId, label: familyLabel } };
 }
 
+export const defaultCatalogPageSize = 15;
+const cursorPurpose = "catalog-exercises";
+const catalogCursorSchema = z.object({
+  after: z.object({ mode: z.enum(["gym", "calisthenics"]), id: z.string().regex(/^[a-z][a-z0-9_]{0,254}$/) }).strict(),
+  binding: z.string(),
+}).strict();
+
 export async function getExerciseCatalog(query: ExerciseQuery = {}) {
+  const { limit, cursor: token, ...filters } = query;
+  const pageSize = limit ?? (token ? defaultCatalogPageSize : undefined);
+  // A cursor only continues the list it was issued for (same filters, any page size).
+  const binding = canonicalRequestHash({
+    mode: filters.mode ?? null, equipment: filters.equipment ?? null, equipmentIds: filters.equipmentIds ?? null, bodyPart: filters.bodyPart ?? null,
+    muscle: filters.muscle ?? null, muscles: filters.muscles ?? null, muscleRole: filters.muscleRole ?? null,
+  });
+  const cursor = token ? catalogCursorSchema.parse(verifyToken(cursorPurpose, token)) : null;
+  if (cursor && cursor.binding !== binding) throw badRequest("INVALID_CURSOR", "The cursor belongs to a different exercise filter");
   return getDatabase().transaction(async (transaction) => {
     const [state] = await transaction.select({ version: catalogState.version })
       .from(catalogState).where(eq(catalogState.name, "exercises"));
@@ -44,12 +62,18 @@ export async function getExerciseCatalog(query: ExerciseQuery = {}) {
       requirements: exerciseCatalog.requirements,
       primaryMediaUrl: exerciseCatalog.gifUrl,
     }).from(exerciseCatalog).innerJoin(exerciseFamilies, familyJoin)
-      .where(and(eq(exerciseCatalog.active, true), query.mode ? eq(exerciseCatalog.mode, query.mode) : undefined))
+      .where(and(eq(exerciseCatalog.active, true), query.mode ? eq(exerciseCatalog.mode, query.mode) : undefined,
+        // Keyset in SQL so the comparison uses the same collation as the ORDER BY.
+        cursor ? sql`(${exerciseCatalog.mode}, ${exerciseCatalog.id}) > (${cursor.after.mode}, ${cursor.after.id})` : undefined))
       .orderBy(asc(exerciseCatalog.mode), asc(exerciseCatalog.id));
     const ids = query.equipmentIds && new Set(query.equipmentIds);
-    const exercises = rows.filter(row => matchesEquipmentCategory(row.requirements, query.equipment) && matchesMuscleTargets(row.muscleTargets, query) &&
-      (!ids || row.requirements.some(group => group.some(id => ids.has(id))))).map(withFamily);
-    return { catalogVersion: state.version.toString(), exercises };
+    const matching = rows.filter(row => matchesEquipmentCategory(row.requirements, query.equipment) && matchesMuscleTargets(row.muscleTargets, query) &&
+      (!ids || row.requirements.some(group => group.some(id => ids.has(id)))));
+    const page = pageSize === undefined ? matching : matching.slice(0, pageSize);
+    const last = page.at(-1);
+    const nextCursor = pageSize !== undefined && matching.length > pageSize && last
+      ? signToken(cursorPurpose, { after: { mode: last.mode, id: last.id }, binding }) : null;
+    return { catalogVersion: state.version.toString(), exercises: page.map(withFamily), nextCursor };
   }, { accessMode: "read only", isolationLevel: "repeatable read" });
 }
 

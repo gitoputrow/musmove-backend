@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
@@ -108,4 +109,85 @@ test("exercise endpoint filters category, mode and equipment IDs, validates quer
       assert.equal((await get(query)).response.status, 400, query);
     }
   } finally { globals.musmoveDatabase = previous; await local.close(); }
+});
+
+test("exercise endpoint paginates optionally with filter-bound cursors", async () => {
+  const local = new PGlite();
+  const db = drizzle(local, { schema });
+  const globals = globalThis as unknown as { musmoveDatabase?: Database };
+  const previous = globals.musmoveDatabase, previousSecret = process.env.SYNC_CURSOR_SECRET;
+  process.env.SYNC_CURSOR_SECRET = randomBytes(32).toString("hex");
+  try {
+    await migrate(db, { migrationsFolder: "drizzle", migrationsSchema: "drizzle", migrationsTable: "migrations" });
+    globals.musmoveDatabase = db as unknown as Database;
+    type Item = { mode: string; id: string };
+    type Page = { catalogVersion: string; exercises: Item[]; nextCursor: string | null };
+    async function get(query = "") { const response = await route.GET(new Request(`http://localhost/api/v1/catalog/exercises${query}`)); return { response, body: await response.json() as Page }; }
+    const key = (item: Item) => `${item.mode}/${item.id}`;
+    async function walk(filter: string, limit?: number) {
+      const items: Item[] = []; let cursor: string | null = null, pages = 0;
+      do {
+        const params = new URLSearchParams(filter);
+        if (limit !== undefined) params.set("limit", String(limit));
+        if (cursor) params.set("cursor", cursor);
+        const page = await get(`?${params}`);
+        assert.equal(page.response.status, 200);
+        if (limit !== undefined || cursor) assert.ok(page.body.exercises.length <= (limit ?? 15));
+        items.push(...page.body.exercises); cursor = page.body.nextCursor; pages++;
+      } while (cursor);
+      return { items, pages };
+    }
+
+    // Without limit/cursor the whole list is returned, as before.
+    const all = await get();
+    assert.equal(all.body.exercises.length, 157);
+    assert.equal(all.body.nextCursor, null);
+
+    // Walking every page reproduces the full (filtered) list in order, without duplicates.
+    for (const [filter, limit] of [["", 15], ["", 1], ["", 100], ["mode=gym", 7], ["equipment=dumbbell", 4], ["muscle=triceps&muscleRole=any", 5], ["equipmentIds=dumbbell,bench&mode=gym", 3]] as const) {
+      const full = (await get(filter ? `?${filter}` : "")).body.exercises;
+      const { items, pages } = await walk(filter, limit);
+      assert.deepEqual(items, full, `${filter} limit=${limit}`);
+      assert.equal(new Set(items.map(key)).size, items.length);
+      assert.equal(pages, Math.max(1, Math.ceil(full.length / limit)));
+    }
+
+    // Exact fit: the last page has no cursor; an empty result has no cursor.
+    const calisthenics = (await get("?mode=calisthenics")).body.exercises;
+    assert.equal(calisthenics.length, 30);
+    const exact = await get(`?mode=calisthenics&limit=${calisthenics.length}`);
+    assert.deepEqual([exact.body.exercises, exact.body.nextCursor], [calisthenics, null]);
+    const none = await get("?equipment=barbell&equipmentIds=dumbbell&limit=5");
+    assert.deepEqual([none.body.exercises, none.body.nextCursor], [[], null]);
+
+    // The first page matches the head of the full list; a cursor without limit uses the default of 15.
+    const first = await get("?limit=15");
+    assert.deepEqual(first.body.exercises, all.body.exercises.slice(0, 15));
+    assert.equal(first.body.catalogVersion, all.body.catalogVersion);
+    const second = await get(`?cursor=${first.body.nextCursor}`);
+    assert.deepEqual(second.body.exercises, all.body.exercises.slice(15, 30));
+    const resized = await get(`?limit=40&cursor=${first.body.nextCursor}`);
+    assert.deepEqual(resized.body.exercises, all.body.exercises.slice(15, 55), "page size may change between pages");
+
+    // Cursors are bound to the filter and signed.
+    const gym = await get("?mode=gym&limit=2");
+    for (const query of [`?mode=calisthenics&cursor=${gym.body.nextCursor}`, `?cursor=${gym.body.nextCursor}`, `?mode=gym&equipment=dumbbell&cursor=${gym.body.nextCursor}`]) {
+      const result = await get(query);
+      assert.equal(result.response.status, 400, query);
+    }
+    const [body, mac] = gym.body.nextCursor!.split(".");
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, "base64url").toString()), after: { mode: "gym", id: "a" } })).toString("base64url");
+    for (const cursor of [`${forged}.${mac}`, "garbage", `${body}.${mac}x`]) {
+      assert.equal((await get(`?mode=gym&cursor=${encodeURIComponent(cursor)}`)).response.status, 400, cursor);
+    }
+    assert.equal((await get(`?mode=gym&cursor=${gym.body.nextCursor}`)).response.status, 200);
+
+    for (const query of ["?limit=0", "?limit=101", "?limit=1.5", "?limit=abc", "?limit=", "?cursor=", "?limit=5&limit=6"]) {
+      assert.equal((await get(query)).response.status, 400, query);
+    }
+  } finally {
+    globals.musmoveDatabase = previous;
+    if (previousSecret === undefined) delete process.env.SYNC_CURSOR_SECRET; else process.env.SYNC_CURSOR_SECRET = previousSecret;
+    await local.close();
+  }
 });

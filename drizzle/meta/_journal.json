@@ -414,6 +414,13 @@
       "when": 1791657682479,
       "tag": "0058_single_arm_dumbbell_preacher_curl",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1791657682480,
+      "tag": "0059_single_arm_dumbbell_row_label",
+      "breakpoints": true
     }
   ]
 }

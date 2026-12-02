@@ -1,5 +1,39 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 2 Desember 2026 (pagination opsional `GET /catalog/exercises`; aditif,
+butuh deploy backend):
+
+- Parameter baru `limit` (1–100) dan `cursor`. Tanpa keduanya, respons tetap
+  berisi seluruh latihan yang lolos filter seperti sebelumnya.
+- Respons sekarang selalu punya `nextCursor`: string kalau masih ada halaman
+  berikutnya, `null` di halaman terakhir atau kalau tidak memakai pagination.
+- Halaman berikutnya: kirim ulang filter yang **sama** ditambah
+  `cursor=<nextCursor>`. `limit` boleh berganti; kalau `limit` tidak dikirim
+  bersama `cursor`, default 15. Cursor dengan filter berbeda atau yang diubah
+  ditolak `400 INVALID_CURSOR`; `limit` di luar 1–100 ditolak
+  `400 VALIDATION_ERROR`.
+- Urutan tetap `mode` lalu `id`, dan pagination diterapkan setelah filter.
+- Setiap halaman membawa `catalogVersion`. Kalau nilainya berubah dibanding
+  halaman pertama, mulai ulang dari halaman pertama.
+- Contoh: `GET /catalog/exercises?mode=gym&limit=15` →
+  `{ "catalogVersion": "86", "exercises": [...15 item], "nextCursor": "eyJ..." }`,
+  lalu `GET /catalog/exercises?mode=gym&limit=15&cursor=eyJ...`.
+
+Pembaruan 2 Desember 2026 (migrasi 0059, label katalog saja; kontrak API tidak
+berubah):
+
+- Latihan gym `row` berganti nama dari "Row (Dumbbell)" menjadi "Single-Arm Row
+  (Dumbbell)" (`idLabel` dan `enLabel`), agar jelas bedanya dengan
+  `bent_over_dumbbell_row` (dua tangan). ID, alat, otot, family `row`, dan
+  `shortLabel: "Row (Dumbbell)"` tidak berubah.
+- Program tersimpan tetap merujuk ke `row`. Snapshot, log, dan receipt workout
+  lama tetap menampilkan nama saat dicatat; jangan cocokkan latihan lewat label,
+  pakai `id`.
+- Media `chest_supported_dumbbell_row` (GIF, video utama, dan
+  `tutorialVideoUrl` YouTube) juga sudah tersedia.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0059 sudah diterapkan di database Neon, tanpa deploy.
+
 Pembaruan 2 Desember 2026 (migrasi 0058, katalog saja; kontrak API tidak
 berubah):
 

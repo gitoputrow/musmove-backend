@@ -20,6 +20,9 @@ export const exerciseQuerySchema = z.object({
   equipmentIds: z.string().transform(value => value.split(","))
     .pipe(z.array(z.string().regex(/^[a-z][a-z0-9_]{0,79}$/)).min(1).max(32))
     .refine(ids => new Set(ids).size === ids.length, "Duplicate equipment IDs").optional(),
+  // Optional pagination: without limit and cursor the whole filtered list is returned.
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  cursor: z.string().min(1).max(2048).optional(),
 }).strict().superRefine((query, ctx) => {
   if (query.muscle && query.muscles) {
     ctx.addIssue({ code: "custom", path: ["muscles"], message: "Use muscle or muscles, not both" });

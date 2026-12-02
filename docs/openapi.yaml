@@ -715,17 +715,20 @@ paths:
         - { in: query, name: muscle, description: Exact canonical muscle area. Must belong to bodyPart when both are supplied., schema: { type: string, enum: [chest, shoulders, biceps, triceps, forearms, abs, obliques, upperBack, lats, lowerBack, glutes, quadriceps, hamstrings, calves] } }
         - { in: query, name: muscles, description: Comma-separated unique canonical muscle IDs; OR matching. Cannot be combined with muscle. When bodyPart is set every selected muscle must belong to that group., schema: { type: string, example: 'chest,quadriceps' } }
         - { in: query, name: muscleRole, description: Which targets to match; defaults to primary. Has no effect without bodyPart or muscle., schema: { type: string, enum: [primary, secondary, any], default: primary } }
+        - { in: query, name: limit, description: "Optional page size. Without limit and cursor the whole filtered list is returned (nextCursor null). With a cursor but no limit, 15.", schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { in: query, name: cursor, description: "nextCursor from the previous page. Only valid with the same filters it was issued for (page size may change); otherwise 400 INVALID_CURSOR.", schema: { type: string, minLength: 1, maxLength: 2048 } }
       responses:
         "200":
-          description: Public versioned exercise catalog; unfiltered by default. Catalog version identifies the full catalog, not the filter.
+          description: Public versioned exercise catalog; unfiltered by default, ordered by mode then id. Catalog version identifies the full catalog, not the filter; if it differs between pages, restart from the first page.
           content:
             application/json:
               schema:
                 type: object
-                required: [catalogVersion, exercises]
+                required: [catalogVersion, exercises, nextCursor]
                 properties:
                   catalogVersion: { type: string }
                   exercises: { type: array, items: { $ref: "#/components/schemas/ExerciseCatalogItem" } }
+                  nextCursor: { type: [string, "null"], description: Cursor for the next page; null on the last page and when not paginating. }
         "400": { $ref: "#/components/responses/Error" }
   /catalog/exercises/{mode}/{id}:
     get:
