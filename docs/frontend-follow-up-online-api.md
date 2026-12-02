@@ -1,5 +1,21 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 2 Desember 2026 (pencarian `q` di `GET /catalog/exercises`; aditif,
+butuh deploy backend):
+
+- Parameter opsional `q` (1–120 karakter) mencari di `enLabel`, `idLabel`,
+  `shortLabel`, dan label family. Tidak membedakan huruf besar/kecil; tanda
+  hubung, kurung, dan garis bawah dianggap spasi. Setiap kata harus muncul
+  (boleh potongan kata, urutan bebas): `q=single arm row` menemukan "Single-Arm
+  Row (Dumbbell)", `q=curl` menemukan semua latihan curl.
+- `q` digabung dengan filter lain (AND) dan diterapkan sebelum pagination.
+  Saat lanjut ke halaman berikutnya kirim `q` yang sama; cursor dari pencarian
+  lain ditolak `400 INVALID_CURSOR`.
+- Urutan hasil tetap `mode` lalu `id` (tanpa peringkat relevansi). Tanpa `q`
+  respons tidak berubah.
+- `q` kosong, hanya spasi/tanda baca, atau lebih dari 120 karakter ditolak
+  `400 VALIDATION_ERROR`. Disarankan debounce input pencarian di client.
+
 Pembaruan 2 Desember 2026 (pagination opsional `GET /catalog/exercises`; aditif,
 butuh deploy backend):
 

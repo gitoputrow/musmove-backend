@@ -6,7 +6,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import type { Database } from "../../src/db/client";
 import * as schema from "../../src/db/schema";
-import { matchesEquipmentCategory, matchesMuscleTargets, musclesByBodyPart } from "../../src/modules/catalog/exercise-query";
+import { matchesEquipmentCategory, matchesMuscleTargets, matchesSearch, musclesByBodyPart, normalizeSearchText, searchWords } from "../../src/modules/catalog/exercise-query";
 import { muscleAreas } from "../../src/modules/workouts/measurement";
 import * as route from "../../app/api/v1/catalog/exercises/route";
 import * as muscleRoute from "../../app/api/v1/catalog/muscles/route";
@@ -185,6 +185,82 @@ test("exercise endpoint paginates optionally with filter-bound cursors", async (
     for (const query of ["?limit=0", "?limit=101", "?limit=1.5", "?limit=abc", "?limit=", "?cursor=", "?limit=5&limit=6"]) {
       assert.equal((await get(query)).response.status, 400, query);
     }
+  } finally {
+    globals.musmoveDatabase = previous;
+    if (previousSecret === undefined) delete process.env.SYNC_CURSOR_SECRET; else process.env.SYNC_CURSOR_SECRET = previousSecret;
+    await local.close();
+  }
+});
+
+test("search normalizes case and punctuation and requires every word", () => {
+  assert.equal(normalizeSearchText("  Single-Arm Row (Dumbbell) "), "single arm row dumbbell");
+  assert.deepEqual(searchWords("pull_up--ASSISTED"), ["pull", "up", "assisted"]);
+  assert.deepEqual(searchWords(" -() "), []);
+  const labels = ["Single-Arm Row (Dumbbell)", "Single-Arm Row (Dumbbell)", "Row (Dumbbell)", "Row"];
+  assert.ok(matchesSearch(labels, searchWords("single arm row")));
+  assert.ok(matchesSearch(labels, searchWords("DUMB row single-arm")));
+  assert.equal(matchesSearch(labels, searchWords("row cable")), false);
+  assert.ok(matchesSearch(labels, []));
+  assert.ok(matchesSearch([null, "Curl"], ["curl"]));
+});
+
+test("exercise endpoint searches labels with q, combined with filters and pagination", async () => {
+  const local = new PGlite();
+  const db = drizzle(local, { schema });
+  const globals = globalThis as unknown as { musmoveDatabase?: Database };
+  const previous = globals.musmoveDatabase, previousSecret = process.env.SYNC_CURSOR_SECRET;
+  process.env.SYNC_CURSOR_SECRET = randomBytes(32).toString("hex");
+  try {
+    await migrate(db, { migrationsFolder: "drizzle", migrationsSchema: "drizzle", migrationsTable: "migrations" });
+    globals.musmoveDatabase = db as unknown as Database;
+    type Item = { mode: string; id: string; idLabel: string; enLabel: string; shortLabel: string; family: { id: string; label: string }; requirements: string[][] };
+    type Page = { catalogVersion: string; exercises: Item[]; nextCursor: string | null };
+    async function get(query = "") { const response = await route.GET(new Request(`http://localhost/api/v1/catalog/exercises${query}`)); return { response, body: await response.json() as Page }; }
+    const ids = (items: Item[]) => items.map(item => item.id);
+    const all = (await get()).body.exercises;
+    const expected = (q: string, items = all) => items.filter(item => matchesSearch([item.enLabel, item.idLabel, item.shortLabel, item.family.label], searchWords(q)));
+
+    const curl = await get("?q=curl");
+    assert.equal(curl.response.status, 200);
+    for (const id of ["curl", "hammer_curl", "seated_dumbbell_curl", "seated_dumbbell_hammer_curl", "single_arm_dumbbell_preacher_curl", "leg_curl"]) assert.ok(ids(curl.body.exercises).includes(id), id);
+    assert.deepEqual(curl.body.exercises, expected("curl"));
+    assert.equal(curl.body.nextCursor, null);
+    // Case, hyphens and word order do not matter.
+    const singleArm = await get(`?q=${encodeURIComponent("single arm row")}`);
+    assert.ok(ids(singleArm.body.exercises).includes("row"));
+    assert.ok(singleArm.body.exercises.every(item => /single-arm/i.test(item.enLabel) && /row/i.test(item.enLabel)));
+    for (const variant of ["SINGLE-ARM ROW", "row single_arm", "  Row   Single Arm  "]) {
+      assert.deepEqual((await get(`?q=${encodeURIComponent(variant)}`)).body, singleArm.body, variant);
+    }
+    // Family label and short label are searched too.
+    const viaFamily = all.find(item => !normalizeSearchText(item.enLabel).includes(normalizeSearchText(item.family.label)));
+    assert.ok(viaFamily, "some exercise is named differently from its family");
+    assert.ok(ids((await get(`?q=${encodeURIComponent(viaFamily.family.label)}`)).body.exercises).includes(viaFamily.id));
+    assert.deepEqual((await get("?q=zzzz")).body.exercises, []);
+
+    // Combined with filters (AND) and pagination; the cursor is bound to q.
+    const dumbbellRows = await get("?q=row&equipment=dumbbell&mode=gym");
+    assert.deepEqual(dumbbellRows.body.exercises, expected("row", all.filter(item => item.mode === "gym" && item.requirements.some(group => group.includes("dumbbell")))));
+    assert.ok(ids(dumbbellRows.body.exercises).includes("bent_over_dumbbell_row"));
+    const pages: Item[] = []; let cursor: string | null = null;
+    do {
+      const page = await get(`?q=curl&limit=2${cursor ? `&cursor=${cursor}` : ""}`);
+      assert.equal(page.response.status, 200);
+      pages.push(...page.body.exercises); cursor = page.body.nextCursor;
+    } while (cursor);
+    assert.deepEqual(pages, curl.body.exercises);
+    const first = await get("?q=curl&limit=2");
+    assert.equal((await get(`?q=CURL&limit=2&cursor=${first.body.nextCursor}`)).response.status, 200, "same normalized search");
+    for (const query of [`?q=row&cursor=${first.body.nextCursor}`, `?cursor=${first.body.nextCursor}`]) {
+      assert.equal((await get(query)).response.status, 400, query);
+    }
+
+    // Without q nothing changes; invalid searches are rejected.
+    assert.equal(all.length, 157);
+    for (const query of ["?q=", "?q=%20%20", "?q=-()", `?q=${"a".repeat(121)}`, "?q=a&q=b"]) {
+      assert.equal((await get(query)).response.status, 400, query);
+    }
+    assert.equal((await get(`?q=${"a".repeat(120)}`)).response.status, 200);
   } finally {
     globals.musmoveDatabase = previous;
     if (previousSecret === undefined) delete process.env.SYNC_CURSOR_SECRET; else process.env.SYNC_CURSOR_SECRET = previousSecret;

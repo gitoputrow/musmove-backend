@@ -6,7 +6,7 @@ import { ApiError, badRequest } from "@/src/lib/api-error";
 import { signToken, verifyToken } from "@/src/lib/signed-token";
 import { canonicalRequestHash } from "@/src/modules/sync/encoding";
 import type { DatabaseTransaction } from "@/src/modules/sync/entities";
-import { matchesEquipmentCategory, matchesMuscleTargets, type ExerciseQuery } from "./exercise-query";
+import { matchesEquipmentCategory, matchesMuscleTargets, matchesSearch, searchWords, type ExerciseQuery } from "./exercise-query";
 
 // Lists and history expose only the GIF; the detail endpoint adds the videos.
 
@@ -32,10 +32,12 @@ const catalogCursorSchema = z.object({
 export async function getExerciseCatalog(query: ExerciseQuery = {}) {
   const { limit, cursor: token, ...filters } = query;
   const pageSize = limit ?? (token ? defaultCatalogPageSize : undefined);
+  const words = filters.q === undefined ? [] : searchWords(filters.q);
   // A cursor only continues the list it was issued for (same filters, any page size).
   const binding = canonicalRequestHash({
     mode: filters.mode ?? null, equipment: filters.equipment ?? null, equipmentIds: filters.equipmentIds ?? null, bodyPart: filters.bodyPart ?? null,
     muscle: filters.muscle ?? null, muscles: filters.muscles ?? null, muscleRole: filters.muscleRole ?? null,
+    q: words.length ? words.join(" ") : null,
   });
   const cursor = token ? catalogCursorSchema.parse(verifyToken(cursorPurpose, token)) : null;
   if (cursor && cursor.binding !== binding) throw badRequest("INVALID_CURSOR", "The cursor belongs to a different exercise filter");
@@ -68,7 +70,8 @@ export async function getExerciseCatalog(query: ExerciseQuery = {}) {
       .orderBy(asc(exerciseCatalog.mode), asc(exerciseCatalog.id));
     const ids = query.equipmentIds && new Set(query.equipmentIds);
     const matching = rows.filter(row => matchesEquipmentCategory(row.requirements, query.equipment) && matchesMuscleTargets(row.muscleTargets, query) &&
-      (!ids || row.requirements.some(group => group.some(id => ids.has(id)))));
+      (!ids || row.requirements.some(group => group.some(id => ids.has(id)))) &&
+      matchesSearch([row.enLabel, row.idLabel, row.shortLabel, row.familyLabel], words));
     const page = pageSize === undefined ? matching : matching.slice(0, pageSize);
     const last = page.at(-1);
     const nextCursor = pageSize !== undefined && matching.length > pageSize && last
