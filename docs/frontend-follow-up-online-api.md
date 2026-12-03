@@ -1,5 +1,13 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 4 Desember 2026 (media katalog saja; kontrak API tidak berubah):
+
+- `incline_barbell_bench_press` ("Incline Bench Press (Barbell)") sekarang
+  punya GIF (`primaryMediaUrl`), video utama, dan `tutorialVideoUrl` YouTube di
+  detail exercise.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: sudah aktif di database/storage production, tanpa deploy.
+
 Pembaruan 3 Desember 2026 (media katalog saja; kontrak API tidak berubah):
 
 - `bent_over_dumbbell_row` ("Bent-Over Row (Dumbbell)"), `row`
