@@ -2,10 +2,10 @@
 
 Pembaruan 4 Desember 2026 (media katalog saja; kontrak API tidak berubah):
 
-- `incline_barbell_bench_press` ("Incline Bench Press (Barbell)") dan
-  `decline_barbell_bench_press` ("Decline Bench Press (Barbell)") sekarang
-  punya GIF (`primaryMediaUrl`), video utama, dan `tutorialVideoUrl` YouTube di
-  detail exercise.
+- `incline_barbell_bench_press` ("Incline Bench Press (Barbell)"),
+  `decline_barbell_bench_press` ("Decline Bench Press (Barbell)"), dan
+  `barbell_row` ("Row (Barbell)") sekarang punya GIF (`primaryMediaUrl`), video
+  utama, dan `tutorialVideoUrl` YouTube di detail exercise.
 - `catalogVersion` exercise naik, jadi segarkan cache katalog.
 - Status: sudah aktif di database/storage production, tanpa deploy.
 
