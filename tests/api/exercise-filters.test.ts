@@ -67,7 +67,7 @@ test("exercise endpoint filters category, mode and equipment IDs, validates quer
     async function get(query = "") { const response = await route.GET(new Request(`http://localhost/api/v1/catalog/exercises${query}`)); return { response, body: await response.json() }; }
     const all = await get();
     assert.equal(all.response.status, 200);
-    assert.equal(all.body.exercises.length, 157);
+    assert.equal(all.body.exercises.length, 158);
     assert.deepEqual((await get("?equipment=all")).body, all.body);
     for (const [category, id] of [["dumbbell", "flat_dumbbell_bench_press"], ["barbell", "bench_press"], ["cable", "lat_pulldown_cable_machine"], ["machine", "lat_pulldown_machine"], ["plate", "lat_pulldown_plate_loaded"], ["no_equipment", "pushup"]]) {
       const result = await get(`?equipment=${category}`);
@@ -140,7 +140,7 @@ test("exercise endpoint paginates optionally with filter-bound cursors", async (
 
     // Without limit/cursor the whole list is returned, as before.
     const all = await get();
-    assert.equal(all.body.exercises.length, 157);
+    assert.equal(all.body.exercises.length, 158);
     assert.equal(all.body.nextCursor, null);
 
     // Walking every page reproduces the full (filtered) list in order, without duplicates.
@@ -222,7 +222,7 @@ test("exercise endpoint searches labels with q, combined with filters and pagina
 
     const curl = await get("?q=curl");
     assert.equal(curl.response.status, 200);
-    for (const id of ["curl", "hammer_curl", "seated_dumbbell_curl", "seated_dumbbell_hammer_curl", "single_arm_dumbbell_preacher_curl", "leg_curl"]) assert.ok(ids(curl.body.exercises).includes(id), id);
+    for (const id of ["barbell_curl", "curl", "hammer_curl", "seated_dumbbell_curl", "seated_dumbbell_hammer_curl", "single_arm_dumbbell_preacher_curl", "leg_curl"]) assert.ok(ids(curl.body.exercises).includes(id), id);
     assert.deepEqual(curl.body.exercises, expected("curl"));
     assert.equal(curl.body.nextCursor, null);
     // Case, hyphens and word order do not matter.
@@ -256,7 +256,7 @@ test("exercise endpoint searches labels with q, combined with filters and pagina
     }
 
     // Without q nothing changes; invalid searches are rejected.
-    assert.equal(all.length, 157);
+    assert.equal(all.length, 158);
     for (const query of ["?q=", "?q=%20%20", "?q=-()", `?q=${"a".repeat(121)}`, "?q=a&q=b"]) {
       assert.equal((await get(query)).response.status, 400, query);
     }

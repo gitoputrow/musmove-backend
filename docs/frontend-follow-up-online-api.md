@@ -1,5 +1,19 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 4 Desember 2026 (migrasi 0061, katalog saja; kontrak API tidak
+berubah):
+
+- Ada latihan gym baru `barbell_curl`, "Bicep Curl (Barbell)" (label ID = EN).
+  Alatnya barbel saja (`requirements: [["barbell"]]`; EZ bar termasuk barbel),
+  3 set × 10 repetisi, otot utama `biceps`, pendukung `forearms`.
+- Family `curl` ("Bicep Curl"), `shortLabel: "Bicep Curl (Barbell)"`.
+- Pencarian `q=curl` dan `q=bicep` sekarang juga mengembalikan `barbell_curl`.
+- Di scan alat, latihan ini masuk `ready` kalau barbel terdeteksi.
+- Media: GIF, video utama, dan `tutorialVideoUrl` YouTube sudah tersedia.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: migrasi 0061 sudah diterapkan di database Neon. Latihan ini langsung
+  muncul di API tanpa deploy.
+
 Pembaruan 4 Desember 2026 (media katalog saja; kontrak API tidak berubah):
 
 - `incline_barbell_bench_press` ("Incline Bench Press (Barbell)"),
