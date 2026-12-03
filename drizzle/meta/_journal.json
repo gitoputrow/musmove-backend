@@ -435,6 +435,13 @@
       "when": 1791657682482,
       "tag": "0061_barbell_bicep_curl",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1791657682483,
+      "tag": "0062_barbell_preacher_curl",
+      "breakpoints": true
     }
   ]
 }

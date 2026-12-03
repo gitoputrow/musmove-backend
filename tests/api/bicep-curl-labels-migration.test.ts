@@ -89,7 +89,7 @@ test("0060 names the dumbbell curls Bicep Curl, gives the preacher curl its own 
     assert.deepEqual(await name("hammer_curl"), { enLabel: "Hammer Curl (Dumbbell)", shortLabel: "Hammer Curl (Dumbbell)", family: { id: "hammer_curl", label: "Hammer Curl" } });
     assert.deepEqual((await getExerciseCatalog({ q: "bicep" })).exercises.map(e => e.id), ["barbell_curl", "curl", "seated_dumbbell_curl"]);
     assert.deepEqual((await getExerciseCatalog({ q: "curl" })).exercises.map(e => e.id),
-      ["barbell_curl", "curl", "hammer_curl", "leg_curl", "seated_dumbbell_curl", "seated_dumbbell_hammer_curl", "single_arm_dumbbell_preacher_curl"]);
+      ["barbell_curl", "barbell_preacher_curl", "curl", "hammer_curl", "leg_curl", "seated_dumbbell_curl", "seated_dumbbell_hammer_curl", "single_arm_dumbbell_preacher_curl"]);
   } finally {
     globals.musmoveDatabase = previousDb; globals.musmovePool = previousPool;
     await db.close();

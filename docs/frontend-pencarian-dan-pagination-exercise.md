@@ -77,6 +77,7 @@ Contoh (data katalog saat ini; `catalogVersion` di production bisa berbeda):
 | id | enLabel | shortLabel |
 |---|---|---|
 | `barbell_curl` | Bicep Curl (Barbell) | Bicep Curl (Barbell) |
+| `barbell_preacher_curl` | Preacher Curl (Barbell) | Preacher Curl (Barbell) |
 | `curl` | Bicep Curl (Dumbbell) | Bicep Curl (Dumbbell) |
 | `hammer_curl` | Hammer Curl (Dumbbell) | Hammer Curl (Dumbbell) |
 | `leg_curl` | Leg Curl (Machine) | Leg Curl (Machine) |
@@ -123,12 +124,12 @@ Contoh:
 ```
 GET /api/v1/catalog/exercises?q=curl&limit=2
 200 { "catalogVersion": "86",
-      "exercises": [ { "id": "barbell_curl", ... }, { "id": "curl", ... } ],
+      "exercises": [ { "id": "barbell_curl", ... }, { "id": "barbell_preacher_curl", ... } ],
       "nextCursor": "eyJhZnRlciI6...BdH18" }
 
 GET /api/v1/catalog/exercises?q=curl&limit=2&cursor=eyJhZnRlciI6...BdH18
 200 { "catalogVersion": "86",
-      "exercises": [ { "id": "hammer_curl", ... }, { "id": "leg_curl", ... } ],
+      "exercises": [ { "id": "curl", ... }, { "id": "hammer_curl", ... } ],
       "nextCursor": "..." }
 ```
 
@@ -153,7 +154,7 @@ dalam kasus ini, karena respons katalog di-cache publik (60 detik, stale hingga
    `null`, dan hanya satu request halaman berikutnya dalam satu waktu.
 5. **Kunci daftar dengan `mode` + `id`**, bukan label. Gunakan `enLabel` /
    `idLabel` untuk nama lengkap dan `shortLabel` untuk tampilan ringkas.
-6. **Alternatif tanpa pagination:** katalog masih kecil (158 exercise aktif),
+6. **Alternatif tanpa pagination:** katalog masih kecil (159 exercise aktif),
    jadi memuat semua sekali lalu menyaring di perangkat tetap valid. Kalau
    memilih ini, simpan `catalogVersion` dan muat ulang saat nilainya berubah.
 

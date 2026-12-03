@@ -5,6 +5,13 @@ Migrasi 0053 menambah `exercise_families` (97 nama master) serta kolom
 berubah. Setiap migrasi latihan baru sesudah 0053 wajib mengisi `family_id` dan
 `short_label` (label family + alat dalam kurung dari label lengkap).
 
+Setelah migrasi 0062 terdapat 161 exercise tersimpan (131 gym, 30 calisthenics)
+dan 99 family. Migrasi 0062 menambah `barbell_preacher_curl` "Preacher Curl
+(Barbell)" (duduk, lengan atas bertumpu di bantalan preacher, barbel lurus atau
+EZ bar di-curl dengan grip underhand; barbel + bench) dengan tag eksplisit di
+migrasi tersebut, masuk family `preacher_curl` ("Preacher Curl") dengan short
+label "Preacher Curl (Barbell)".
+
 Setelah migrasi 0061 terdapat 160 exercise tersimpan (130 gym, 30 calisthenics)
 dan 99 family. Migrasi 0061 menambah `barbell_curl` "Bicep Curl (Barbell)"
 (berdiri, barbel lurus atau EZ bar di-curl dengan grip underhand; barbel saja)
@@ -215,6 +222,7 @@ persistensi Neon. Tag tidak menjamin program aman untuk suatu kondisi medis.
 | gym | `back_squat` — Barbell back squat | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `knee`, `ankle`, `deep_knee_bend`, `balance_challenge` |
 | gym | `barbell_curl` — Bicep Curl (Barbell) | `elbow`, `wrist` |
 | gym | `barbell_floor_press` — Barbell Floor Press | `shoulder`, `elbow`, `wrist`, `floor_transfer` |
+| gym | `barbell_preacher_curl` — Preacher Curl (Barbell) | `elbow`, `wrist` |
 | gym | `barbell_pullover` — Barbell Pullover | `shoulder`, `elbow`, `wrist`, `back`, `overhead_reach` |
 | gym | `barbell_row` — Barbell row | `shoulder`, `elbow`, `wrist`, `back`, `hip`, `balance_challenge` |
 | gym | `barbell_seal_row` — Barbell Seal Row | `shoulder`, `elbow`, `wrist`, `back` |
