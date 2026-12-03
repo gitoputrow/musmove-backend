@@ -2,9 +2,10 @@
 
 Pembaruan 3 Desember 2026 (media katalog saja; kontrak API tidak berubah):
 
-- `bent_over_dumbbell_row` ("Bent-Over Row (Dumbbell)") dan `row`
-  ("Single-Arm Row (Dumbbell)") sekarang punya GIF (`primaryMediaUrl`), video
-  utama, dan `tutorialVideoUrl` YouTube di detail exercise.
+- `bent_over_dumbbell_row` ("Bent-Over Row (Dumbbell)"), `row`
+  ("Single-Arm Row (Dumbbell)"), dan `bench_press` ("Bench Press (Barbell)")
+  sekarang punya GIF (`primaryMediaUrl`), video utama, dan `tutorialVideoUrl`
+  YouTube di detail exercise.
 - `catalogVersion` exercise naik, jadi segarkan cache katalog.
 - Status: sudah aktif di database/storage production, tanpa deploy.
 
