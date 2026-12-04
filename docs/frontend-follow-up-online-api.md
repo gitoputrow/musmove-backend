@@ -1,5 +1,14 @@
 # Follow-up frontend lengkap: seluruh perubahan API backend
 
+Pembaruan 5 Desember 2026 (media katalog saja; kontrak API tidak berubah):
+
+- `pushup` ("Push-Up (No Equipment)") dan `decline_pushup` ("Decline Push-Up
+  (Bench)"), keduanya mode `calisthenics`, sekarang punya GIF
+  (`primaryMediaUrl`), video utama, dan `tutorialVideoUrl` YouTube di detail
+  exercise.
+- `catalogVersion` exercise naik, jadi segarkan cache katalog.
+- Status: sudah aktif di database/storage production, tanpa deploy.
+
 Pembaruan 4 Desember 2026 (migrasi 0062, katalog saja; kontrak API tidak
 berubah):
 
